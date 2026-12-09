@@ -8,11 +8,11 @@ button, .action-button { border: 0; font: 400 14px/20px Roboto, system-ui, sans-
 button:disabled, [aria-disabled="true"] { opacity: .4; cursor: default; }
 button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offset: 2px; }
 :root {
-  --motion-easing: cubic-bezier(.42, 0, .32, 1);
+  --motion-easing: cubic-bezier(.32, 0, .2, 1);
+  --motion-feedback: 160ms;
+  --motion-standard: 240ms;
   --motion-navigation: 480ms;
-  --motion-overlay: 240ms;
-  --motion-theme: 240ms;
-  --motion-hover: 160ms;
+  --motion-spinner: 850ms;
   --toolbar-opacity: 1;
   --surface: var(--guide-dark-background);
   --ink: var(--guide-dark-text);
@@ -27,7 +27,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   --muted: color-mix(in srgb, var(--ink) 78%, var(--surface));
   background: var(--guide-dark-background);
   color: var(--ink);
-  transition: color var(--motion-theme) var(--motion-easing);
+  transition: color var(--motion-standard) var(--motion-easing);
 }
 :root:not([data-theme]) { color-scheme: light dark; background: Canvas; color: CanvasText; }
 .toolbar {
@@ -35,7 +35,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   transform: translate(-50%, 0) scale(1); transform-origin: center bottom;
   display: flex; align-items: center; gap: 4px; padding: 4px;
   border: 1px solid transparent; border-radius: 999px;
-  transition: transform var(--motion-overlay) var(--motion-easing);
+  transition: transform var(--motion-standard) var(--motion-easing);
 }
 .toolbar::before, .actions-panel {
   background: var(--glass);
@@ -52,13 +52,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   box-shadow: 0 8px 24px color-mix(in srgb, var(--shadow-ink) 14%, transparent);
   pointer-events: none;
   opacity: var(--toolbar-opacity);
-  transition: opacity var(--motion-overlay) var(--motion-easing), background-color var(--motion-theme) var(--motion-easing), border-color var(--motion-theme) var(--motion-easing);
+  transition: opacity var(--motion-standard) var(--motion-easing), background-color var(--motion-standard) var(--motion-easing), border-color var(--motion-standard) var(--motion-easing);
 }
 /* Fade the glass directly so toolbar opacity cannot isolate its backdrop. */
 .toolbar[data-visibility="hidden"] { --toolbar-opacity: 0; pointer-events: none; transform: translate(-50%, 16px) scale(.94); }
 .toolbar :is(.icon-button, .menu-button) {
   text-decoration: none; color: var(--ink);
-  transition: color var(--motion-theme) var(--motion-easing), background-color var(--motion-hover) var(--motion-easing), border-color var(--motion-theme) var(--motion-easing), opacity var(--motion-overlay) var(--motion-easing);
+  transition: color var(--motion-standard) var(--motion-easing), background-color var(--motion-feedback) var(--motion-easing), border-color var(--motion-standard) var(--motion-easing), opacity var(--motion-standard) var(--motion-easing);
 }
 .toolbar .icon-button {
   display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; padding: 0;
@@ -95,7 +95,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 .icon.expand { --icon: url('../assets/icons/expand.svg'); }
 .icon.collapse { --icon: url('../assets/icons/collapse.svg'); }
 .toolbar .icon { display: block; width: 24px; height: 24px; background: currentColor; mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat; }
-.icon-button .icon { grid-area: 1 / 1; transition: opacity var(--motion-theme) var(--motion-easing), transform var(--motion-theme) var(--motion-easing); }
+.icon-button .icon { grid-area: 1 / 1; transition: opacity var(--motion-standard) var(--motion-easing), transform var(--motion-standard) var(--motion-easing); }
 .icon-button :is(.moon, .collapse, .fit-height, .close) { opacity: 0; transform: rotate(-24deg) scale(.75); }
 .icon-button[aria-pressed="true"] :is(.sun, .expand, .fit-width), #actions-toggle[aria-expanded="true"] .more { opacity: 0; transform: rotate(24deg) scale(.75); }
 .icon-button[aria-pressed="true"] :is(.moon, .collapse, .fit-height), #actions-toggle[aria-expanded="true"] .close { opacity: 1; transform: rotate(0) scale(1); }
@@ -112,8 +112,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   border: 1px solid var(--menu-border);
   border-radius: 16px;
   transform-origin: bottom left;
-  transition: opacity var(--motion-overlay) var(--motion-easing), transform var(--motion-overlay) var(--motion-easing), visibility var(--motion-overlay),
-    background-color var(--motion-theme) var(--motion-easing), border-color var(--motion-theme) var(--motion-easing);
+  transition: opacity var(--motion-standard) var(--motion-easing), transform var(--motion-standard) var(--motion-easing), visibility var(--motion-standard) var(--motion-easing),
+    background-color var(--motion-standard) var(--motion-easing), border-color var(--motion-standard) var(--motion-easing);
 }
 .actions-panel[inert] {
   visibility: hidden;
@@ -121,7 +121,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   transform: translateY(6px) scale(.96);
 }
 .secondary-actions, .download-formats { display: grid; }
-.secondary-actions { transition: opacity var(--motion-theme) var(--motion-easing); }
+.secondary-actions { transition: opacity var(--motion-standard) var(--motion-easing); }
 .secondary-actions[inert] { opacity: .36; pointer-events: none; }
 .download-formats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .toolbar .menu-button {
@@ -158,9 +158,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 }
 #action-feedback:empty { opacity: 0; pointer-events: none; }
 #print-sheet { display: none; }
-.segmented { position: relative; display: flex; align-items: center; padding: 2px; border: 1px solid var(--menu-border); border-radius: 999px; background: var(--control); opacity: var(--toolbar-opacity); transition: opacity var(--motion-overlay) var(--motion-easing), background-color var(--motion-theme) var(--motion-easing), border-color var(--motion-theme) var(--motion-easing); }
-.segment-indicator { position: absolute; top: 2px; left: 0; height: calc(100% - 4px); pointer-events: none; border-radius: 999px; background: var(--ink); border: 1px solid var(--menu-border); box-shadow: 0 2px 4px color-mix(in srgb, var(--shadow-ink) 4%, transparent); transition: transform var(--motion-navigation) var(--motion-easing), width var(--motion-navigation) var(--motion-easing), background-color var(--motion-theme) var(--motion-easing), border-color var(--motion-theme) var(--motion-easing); }
-.segmented button { position: relative; padding: 8px 16px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: color-mix(in srgb, var(--ink) 55%, var(--surface)); white-space: nowrap; letter-spacing: -.07px; transition: color var(--motion-theme) var(--motion-easing), background-color var(--motion-hover) var(--motion-easing); }
+.segmented { position: relative; display: flex; align-items: center; padding: 2px; border: 1px solid var(--menu-border); border-radius: 999px; background: var(--control); opacity: var(--toolbar-opacity); transition: opacity var(--motion-standard) var(--motion-easing), background-color var(--motion-standard) var(--motion-easing), border-color var(--motion-standard) var(--motion-easing); }
+.segment-indicator { position: absolute; top: 2px; left: 0; height: calc(100% - 4px); pointer-events: none; border-radius: 999px; background: var(--ink); border: 1px solid var(--menu-border); box-shadow: 0 2px 4px color-mix(in srgb, var(--shadow-ink) 4%, transparent); transition: transform var(--motion-navigation) var(--motion-easing), width var(--motion-navigation) var(--motion-easing), background-color var(--motion-standard) var(--motion-easing), border-color var(--motion-standard) var(--motion-easing); }
+.segmented button { position: relative; padding: 8px 16px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: color-mix(in srgb, var(--ink) 55%, var(--surface)); white-space: nowrap; letter-spacing: -.07px; transition: color var(--motion-standard) var(--motion-easing), background-color var(--motion-feedback) var(--motion-easing); }
 .segmented button[aria-selected="true"] { color: var(--surface); }
 .segmented button:focus-visible { outline-offset: -2px; }
 #viewer { height: 100%; position: relative; overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; isolation: isolate; }
@@ -175,13 +175,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 .guide-layer { position: relative; min-height: 100dvh; }
 .guide-layer.outgoing { position: absolute; inset: 0; pointer-events: none; }
 .guide-layer canvas { display: block; margin-inline: auto; }
-#viewer::after { opacity: 0; transition: opacity var(--motion-theme) var(--motion-easing); }
+#viewer::after { opacity: 0; transition: opacity var(--motion-standard) var(--motion-easing); }
 :root[data-theme="light"] #viewer::after { opacity: 1; }
 #status, .placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; font-size: 1rem; }
 .loading-spinner {
   width: 24px; height: 24px; border-radius: 50%;
   border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
-  border-top-color: currentColor; animation: loading-spin 850ms linear infinite;
+  border-top-color: currentColor; animation: loading-spin var(--motion-spinner) linear infinite;
 }
 @keyframes loading-spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) {

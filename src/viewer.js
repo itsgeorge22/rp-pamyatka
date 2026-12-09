@@ -404,7 +404,7 @@ function present(content, animateFit = false) {
       .finished.then(() => previous.remove());
   } else {
     layer.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: parseFloat(style.getPropertyValue('--motion-theme')),
+      duration: parseFloat(style.getPropertyValue('--motion-standard')),
       easing,
     })
       .finished.then(() => previous.remove());
