@@ -163,7 +163,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 .segmented button { position: relative; padding: 8px 16px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: color-mix(in srgb, var(--ink) 55%, var(--surface)); white-space: nowrap; letter-spacing: -.07px; transition: color var(--motion-theme) var(--motion-easing), background-color var(--motion-hover) var(--motion-easing); }
 .segmented button[aria-selected="true"] { color: var(--surface); }
 .segmented button:focus-visible { outline-offset: -2px; }
-#viewer { height: 100%; position: relative; overflow: auto; overscroll-behavior: contain; isolation: isolate; }
+#viewer { height: 100%; position: relative; overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; isolation: isolate; }
 #viewer::before, #viewer::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
 #viewer::before { z-index: -2; background: var(--guide-dark-background); }
 #viewer::after { z-index: -1; background: var(--guide-light-background); }

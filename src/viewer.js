@@ -284,11 +284,9 @@ function showError(error) {
 
 toggle.addEventListener('click', () => {
   mode = mode === 'height' ? 'width' : 'height';
-  viewer.dataset.fit = mode;
   toggle.setAttribute('aria-pressed', String(mode === 'width'));
   toggle.title = mode === 'height' ? 'Заполнить окно по ширине' : 'Вписать памятку по высоте';
   toggle.setAttribute('aria-label', toggle.title);
-  viewer.scrollTo(0, 0);
   loadTheme();
 });
 
@@ -346,8 +344,14 @@ async function openPage(url) {
 
 function present(content, animateFit = false) {
   const previous = sheet.lastElementChild;
+  const fitChanged = viewer.dataset.fit !== mode;
+  // Measure the visible page before changing overflow or resetting its scroll position.
+  const previousRect = animateFit ? previous?.firstElementChild?.getBoundingClientRect() : null;
+  if (fitChanged) {
+    viewer.dataset.fit = mode;
+    viewer.scrollTo(0, 0);
+  }
   if (previous?.firstElementChild === content) return;
-  const previousWidth = animateFit ? previous?.firstElementChild?.getBoundingClientRect().width : 0;
   for (const animation of sheet.getAnimations({ subtree: true })) animation.finish();
   for (const animation of content.getAnimations()) animation.finish();
   const layer = document.createElement('div');
@@ -375,14 +379,20 @@ function present(content, animateFit = false) {
     duration: parseFloat(style.getPropertyValue('--motion-navigation')),
     easing,
   };
-  if (animateFit && previousWidth) {
+  if (animateFit) {
     previous.remove();
-    const width = content.getBoundingClientRect().width;
-    if (width && previousWidth !== width) {
-      content.animate([
-        { transformOrigin: 'top center', transform: `scale(${previousWidth / width})` },
-        { transformOrigin: 'top center', transform: 'scale(1)' },
-      ], navigationTiming);
+    const nextRect = content.getBoundingClientRect();
+    if (previousRect?.width && nextRect.width) {
+      const offsetX = previousRect.left - nextRect.left;
+      const offsetY = previousRect.top - nextRect.top;
+      const scaleX = previousRect.width / nextRect.width;
+      const scaleY = previousRect.height / nextRect.height;
+      if (offsetX || offsetY || scaleX !== 1 || scaleY !== 1) {
+        content.animate([
+          { transformOrigin: 'top left', transform: `translate(${offsetX}px, ${offsetY}px) scale(${scaleX}, ${scaleY})` },
+          { transformOrigin: 'top left', transform: 'none' },
+        ], { ...navigationTiming, fill: 'backwards' });
+      }
     }
     return;
   }
@@ -415,7 +425,8 @@ async function preparePage(url) {
   const density = Math.min(window.devicePixelRatio || 1, Math.sqrt(16000000 / (viewport.width * viewport.height)), 8192 / Math.max(viewport.width, viewport.height));
   const width = Math.max(1, Math.floor(viewport.width * density));
   const height = Math.max(1, Math.floor(viewport.height * density));
-  const previous = canvases.get(url);
+  const cacheKey = `${url}:${mode}`;
+  const previous = canvases.get(cacheKey);
   if (previous?.width === width && previous.height === height) {
     return { canvas: await previous.ready, viewport };
   }
@@ -430,11 +441,11 @@ async function preparePage(url) {
   });
   const ready = task.promise.then(() => canvas);
   const entry = { width, height, task, ready };
-  canvases.set(url, entry);
+  canvases.set(cacheKey, entry);
   try {
     return { canvas: await ready, viewport };
   } catch (error) {
-    if (canvases.get(url) === entry) canvases.delete(url);
+    if (canvases.get(cacheKey) === entry) canvases.delete(cacheKey);
     throw error;
   }
 }
