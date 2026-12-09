@@ -60,7 +60,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; padding: 0;
   background: var(--control); border: 1px solid var(--menu-border); border-radius: 999px;
 }
-.toolbar :is(.menu-button, .segmented button):active:not(:disabled) {
+.toolbar :is(.menu-button, .segmented button[aria-selected="false"]):active:not(:disabled) {
   background: var(--hover);
   color: var(--ink);
   transition-duration: 80ms;
@@ -71,7 +71,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 }
 @media (hover: hover) {
   .toolbar .icon-button:hover:not(:active):not(:disabled) { background: var(--hover); }
-  .toolbar :is(.menu-button, .segmented button):hover:not(:active):not(:disabled) {
+  .toolbar :is(.menu-button, .segmented button[aria-selected="false"]):hover:not(:active):not(:disabled) {
     background: var(--action-hover);
     color: var(--ink);
   }
