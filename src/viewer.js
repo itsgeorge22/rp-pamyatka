@@ -375,8 +375,8 @@ function present(content, animateFit = false) {
   }
   const style = getComputedStyle(sheet);
   const easing = style.getPropertyValue('--motion-easing').trim();
-  const navigationTiming = {
-    duration: parseFloat(style.getPropertyValue('--motion-navigation')),
+  const pageTiming = {
+    duration: parseFloat(style.getPropertyValue('--motion-page')),
     easing,
   };
   if (animateFit) {
@@ -391,7 +391,7 @@ function present(content, animateFit = false) {
         content.animate([
           { transformOrigin: 'top left', transform: `translate(${offsetX}px, ${offsetY}px) scale(${scaleX}, ${scaleY})` },
           { transformOrigin: 'top left', transform: 'none' },
-        ], { ...navigationTiming, fill: 'backwards' });
+        ], { ...pageTiming, fill: 'backwards' });
       }
     }
     return;
@@ -399,14 +399,11 @@ function present(content, animateFit = false) {
   if (displayedGuide !== activeGuide) {
     const direction = Math.sign(guideOrder.indexOf(activeGuide) - guideOrder.indexOf(displayedGuide));
     const offset = -direction * 100;
-    previous.animate([{ transform: 'none' }, { transform: `translateX(${offset}%)` }], navigationTiming);
-    layer.animate([{ transform: `translateX(${-offset}%)` }, { transform: 'none' }], navigationTiming)
+    previous.animate([{ transform: 'none' }, { transform: `translateX(${offset}%)` }], pageTiming);
+    layer.animate([{ transform: `translateX(${-offset}%)` }, { transform: 'none' }], pageTiming)
       .finished.then(() => previous.remove());
   } else {
-    layer.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: parseFloat(style.getPropertyValue('--motion-standard')),
-      easing,
-    })
+    layer.animate([{ opacity: 0 }, { opacity: 1 }], pageTiming)
       .finished.then(() => previous.remove());
   }
 }
