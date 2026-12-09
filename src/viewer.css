@@ -17,7 +17,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   --surface: var(--guide-dark-background);
   --ink: var(--guide-dark-text);
   --edge: var(--guide-dark-border);
-  --shadow-ink: color-mix(in srgb, var(--surface) 30%, black);
+  --shadow-ink: var(--surface);
   --glass: color-mix(in srgb, var(--surface) 54%, transparent);
   --menu-border: color-mix(in srgb, var(--edge) 55%, var(--surface));
   --control: color-mix(in srgb, var(--ink) 4%, transparent);
@@ -49,44 +49,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   z-index: -1;
   border: 1px solid var(--menu-border);
   border-radius: inherit;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--shadow-ink) 14%, transparent);
   pointer-events: none;
   opacity: var(--toolbar-opacity);
   transition: opacity var(--motion-overlay) var(--motion-easing), background-color var(--motion-theme) var(--motion-easing), border-color var(--motion-theme) var(--motion-easing);
-}
-:root[data-theme="dark"] .toolbar[data-effect="raised"] {
-  --raised-surface: color-mix(in srgb, var(--surface), var(--ink) 8%);
-}
-:root[data-theme="dark"] .toolbar[data-effect="raised"]::before {
-  background: color-mix(in srgb, var(--raised-surface) 80%, transparent);
-}
-:root[data-theme="dark"] .toolbar[data-effect="raised"]::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  z-index: -1;
-  border: 1px solid color-mix(in srgb, var(--menu-border), var(--ink) 28%);
-  border-radius: inherit;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(black, transparent 75%);
-  mask-image: linear-gradient(black, transparent 75%);
-  opacity: var(--toolbar-opacity);
-  transition: opacity var(--motion-overlay) var(--motion-easing), border-color var(--motion-theme) var(--motion-easing);
-}
-:root[data-theme="light"] .toolbar[data-effect="raised"]::before {
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--shadow-ink) 14%, transparent);
-}
-.toolbar-blur {
-  --reach: 48px;
-  --inset: calc(var(--reach) + 1px);
-  position: absolute;
-  z-index: -2;
-  pointer-events: none;
-  top: calc(0px - var(--inset));
-  left: calc(0px - var(--inset));
-  width: calc(100% + var(--inset) + var(--inset));
-  height: calc(100% + var(--inset) + var(--inset));
-  opacity: var(--toolbar-opacity);
-  transition: opacity var(--motion-overlay) var(--motion-easing);
 }
 /* Fade the glass directly so toolbar opacity cannot isolate its backdrop. */
 .toolbar[data-visibility="hidden"] { --toolbar-opacity: 0; pointer-events: none; transform: translate(-50%, 16px) scale(.94); }
@@ -249,10 +215,9 @@ button.primary-action:hover { background: #dce1e6; }
 button:focus-visible, a:focus-visible, #viewer:focus-visible { outline-color: var(--edge); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .toolbar::before, .actions-panel { background: var(--surface); }
-  :root[data-theme="dark"] .toolbar[data-effect="raised"]::before { background: var(--raised-surface); }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root, .toolbar, .toolbar::before, .toolbar::after, .toolbar *, #viewer::after, #page.ready, #page canvas { transition: none !important; }
+  :root, .toolbar, .toolbar::before, .toolbar *, #viewer::after, #page.ready, #page canvas { transition: none !important; }
   .toolbar[data-visibility="hidden"] { transform: translate(-50%, 0); }
 }
 @media print {

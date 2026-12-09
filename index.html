@@ -15,12 +15,10 @@
     <link rel="mask-icon" href="./assets/favicons/safari-pinned-tab.svg" color="#757575">
     <link rel="manifest" href="./site.webmanifest">
     <script defer src="./src/favicon.js"></script>
-    <link rel="stylesheet" href="./src/viewer.css?v=raised-toolbar">
+    <link rel="stylesheet" href="./src/viewer.css?v=guide-menu-palette">
   </head>
   <body>
-    <!-- Set data-effect="progressive-blur" to restore the previous toolbar. -->
-    <nav class="toolbar" data-effect="raised" aria-label="Управление памяткой" data-visibility="hidden">
-      <canvas class="toolbar-blur" aria-hidden="true" hidden></canvas>
+    <nav class="toolbar" aria-label="Управление памяткой" data-visibility="hidden">
       <div class="guide-actions">
         <button id="actions-toggle" class="icon-button" type="button" aria-label="Действия с памяткой" aria-expanded="false" aria-controls="actions-panel">
           <span class="icon more" aria-hidden="true"></span><span class="icon close" aria-hidden="true"></span>
@@ -72,6 +70,6 @@
     <p id="action-feedback" role="status"></p>
     <img id="print-sheet" alt="">
     <noscript>Для просмотра включите JavaScript или <a href="./guides/portland/procedural-light.pdf">откройте памятку</a></noscript>
-    <script type="module" src="./src/viewer.js?v=raised-toolbar"></script>
+    <script type="module" src="./src/viewer.js?v=fit-width-default"></script>
   </body>
 </html>
