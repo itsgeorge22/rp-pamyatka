@@ -1,0 +1,25 @@
+name: Publish Portland guide downloads
+
+on:
+    push:
+        tags:
+            - 'portland-v*'
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@v4
+            - name: Publish PDF and PNG files
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  if gh release view "$GITHUB_REF_NAME" > /dev/null; then
+                      gh release upload "$GITHUB_REF_NAME" guides/portland/*.{pdf,png} --clobber
+                      exit 0
+                  fi
+                  gh release create "$GITHUB_REF_NAME" guides/portland/*.{pdf,png} \
+                      --verify-tag --latest --title "Памятки Portland" \
+                      --notes "Уголовный и процессуальный кодексы в светлой и тёмной темах."
