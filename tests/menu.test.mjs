@@ -42,3 +42,18 @@ test('click toggles a dim menu and clears pending hide timers', () => {
   f.tick(1000); assert.equal(f.state(), 'full');
   f.tick(1000); assert.equal(f.state(), 'hidden');
 });
+
+test('an open actions panel keeps the toolbar visible after pointer leave', () => {
+  const f = fixture();
+  f.menu.ready();
+  f.menu.enter();
+  f.menu.hold(true);
+  f.menu.leave();
+  f.tick(5000);
+  assert.equal(f.state(), 'full');
+  f.menu.move();
+  assert.equal(f.state(), 'full');
+  f.menu.hold(false);
+  f.tick(1500);
+  assert.equal(f.state(), 'hidden');
+});

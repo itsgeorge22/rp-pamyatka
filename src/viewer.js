@@ -1,5 +1,5 @@
 import { pdfVersions } from './pdf-versions.js';
-import { createMenuVisibility } from './menu.js';
+import { createMenuVisibility } from './menu.js?v=actions';
 import { applyGuidePalette } from './palettes.js';
 
 const viewer = document.querySelector('#viewer');
@@ -23,18 +23,118 @@ let displayedGuide;
 let mode = 'height';
 let revision = 0;
 let resizeTimer;
-const defaultTab = tabs.find(tab => tab.dataset.guide === tab.parentElement.dataset.defaultGuide) || tabs[0];
+const sharedState = new URLSearchParams(location.search);
+const defaultTab = tabs.find(tab => tab.dataset.guide === sharedState.get('guide')) ||
+  tabs.find(tab => tab.dataset.guide === tab.parentElement.dataset.defaultGuide) || tabs[0];
 let activeGuide = defaultTab.dataset.guide;
 applyGuidePalette(activeGuide);
 
-let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+const sharedTheme = sharedState.get('theme');
+let theme = ['light', 'dark'].includes(sharedTheme) ? sharedTheme :
+  (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 const toolbar = document.querySelector('.toolbar');
-const downloadGuide = document.querySelector('#download-guide');
 const menu = createMenuVisibility(state => { toolbar.dataset.visibility = state; });
+const actions = document.querySelector('.guide-actions');
+const actionsToggle = document.querySelector('#actions-toggle');
+const actionsPanel = document.querySelector('#actions-panel');
+const downloadOptions = document.querySelector('#download-options');
+const downloadFormats = document.querySelector('.download-formats');
+const secondaryActions = document.querySelector('.secondary-actions');
+const formatLinks = [...downloadFormats.querySelectorAll('a')];
+const printGuide = document.querySelector('#print-guide');
+const printSheet = document.querySelector('#print-sheet');
+const feedback = document.querySelector('#action-feedback');
+let printing = false;
+let feedbackTimer;
 let keyboardInput = false;
 
+function showFormats(visible, moveFocus = false) {
+  downloadOptions.hidden = visible;
+  downloadFormats.hidden = !visible;
+  secondaryActions.inert = visible;
+  if (moveFocus) (visible ? formatLinks[0] : downloadOptions).focus();
+}
+
+function setActionsOpen(open, restoreFocus = false) {
+  if (!open && restoreFocus) actionsToggle.focus();
+  actionsToggle.setAttribute('aria-expanded', String(open));
+  actionsToggle.setAttribute('aria-label', open ? 'Закрыть меню действий' : 'Действия с памяткой');
+  actionsPanel.inert = !open;
+  if (!open) showFormats(false);
+  menu.hold(open);
+}
+
+function closeActions() {
+  if (actionsPanel.inert) return false;
+  setActionsOpen(false, actionsPanel.contains(document.activeElement));
+  return true;
+}
+
+function notifyAction(message) {
+  clearTimeout(feedbackTimer);
+  feedback.textContent = message;
+  feedbackTimer = setTimeout(() => { feedback.textContent = ''; }, 2500);
+}
+
+actionsToggle.addEventListener('click', () => {
+  if (!closeActions()) setActionsOpen(true);
+});
+downloadOptions.addEventListener('click', () => showFormats(true, true));
+formatLinks.forEach(link => link.addEventListener('click', closeActions));
+document.querySelector('#github-link').addEventListener('click', closeActions);
+document.addEventListener('focusin', event => {
+  if (keyboardInput && !actions.contains(event.target) && !actionsPanel.inert) setActionsOpen(false);
+});
+document.addEventListener('click', event => {
+  if (!actions.contains(event.target)) closeActions();
+});
+
+printGuide.addEventListener('click', async () => {
+  if (printing || !guideNames[activeGuide]) return;
+  printing = true;
+  closeActions();
+  printGuide.disabled = true;
+  try {
+    printSheet.src = guideUrl(activeGuide, theme, 'png');
+    await printSheet.decode();
+    window.print();
+  } catch {
+    printSheet.removeAttribute('src');
+    notifyAction('Не удалось подготовить памятку к печати');
+  } finally {
+    printing = false;
+    printGuide.disabled = !guideNames[activeGuide];
+  }
+});
+
+document.querySelector('#share-guide').addEventListener('click', async () => {
+  const url = new URL(location.href);
+  url.searchParams.set('guide', activeGuide);
+  url.searchParams.set('theme', theme);
+  closeActions();
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: document.title, url: url.href });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url.href);
+    notifyAction('Ссылка скопирована');
+  } catch {
+    window.prompt('Скопируйте ссылку', url.href);
+  }
+});
+
 document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !actionsPanel.inert) {
+    event.preventDefault();
+    if (!downloadFormats.hidden) showFormats(false, true);
+    else setActionsOpen(false, true);
+  }
   if (event.key === 'Tab' || event.key.startsWith('Arrow')) {
     keyboardInput = true;
     if (toolbar.contains(document.activeElement)) menu.focus(true);
@@ -64,11 +164,9 @@ document.addEventListener('pointerdown', event => {
 
 }, { passive: true });
 viewer.addEventListener('click', event => {
+  if (closeActions()) return;
   if (event.target.closest('button, a')) return;
   menu.toggle();
-});
-downloadGuide.addEventListener('click', event => {
-  if (!guideNames[activeGuide]) event.preventDefault();
 });
 
 
@@ -175,8 +273,8 @@ function showError(error) {
   reload.addEventListener('click', () => window.location.reload());
   const download = document.createElement('a');
   download.className = 'action-button';
-  download.href = pdfUrl();
-  download.download = pdfName();
+  download.href = guideUrl();
+  download.download = guideFilename();
   download.textContent = 'Скачать памятку';
   actions.append(reload, download);
   status.append(actions);
@@ -203,8 +301,13 @@ window.addEventListener('resize', () => {
   resizeTimer = setTimeout(loadTheme, 100);
 });
 
-function pdfUrl(guide = activeGuide, value = theme) { return `./guides/portland/${guide}-${value}.pdf`; }
-function pdfName() { return `${guideNames[activeGuide]} — ${theme === 'light' ? 'Светлая' : 'Тёмная'}.pdf`; }
+function guideUrl(guide = activeGuide, value = theme, format = 'pdf') {
+  return `./guides/portland/${guide}-${value}.${format}`;
+}
+
+function guideFilename(format = 'pdf') {
+  return `${guideNames[activeGuide]} — ${theme === 'light' ? 'Светлая' : 'Тёмная'}.${format}`;
+}
 
 async function readPdf(url) {
   const name = url.split('/').pop();
@@ -319,7 +422,7 @@ function preloadOthers(ticket) {
     for (const guide of guideOrder) {
       if (ticket !== revision) return;
       if (guide === activeGuide || !guideNames[guide]) continue;
-      try { await preparePage(pdfUrl(guide)); }
+      try { await preparePage(guideUrl(guide)); }
       catch { /* Opening the tab retries a failed background request. */ }
     }
   }));
@@ -329,8 +432,19 @@ async function loadTheme() {
   const ticket = ++revision;
 
   const available = Boolean(guideNames[activeGuide]);
-  downloadGuide.setAttribute('aria-disabled', String(!available));
-  downloadGuide.tabIndex = available ? 0 : -1;
+  downloadOptions.disabled = !available;
+  printGuide.disabled = !available || printing;
+  for (const link of formatLinks) {
+    if (available) {
+      link.href = guideUrl(activeGuide, theme, link.dataset.format);
+      link.download = guideFilename(link.dataset.format);
+    } else {
+      link.removeAttribute('href');
+    }
+  }
+  if (!printing && printSheet.getAttribute('src') !== guideUrl(activeGuide, theme, 'png')) {
+    printSheet.removeAttribute('src');
+  }
   toggle.disabled = !available;
   if (!available) {
     if (displayedGuide !== activeGuide) viewer.scrollTo(0, 0);
@@ -339,16 +453,13 @@ async function loadTheme() {
     }
     displayedGuide = activeGuide;
     sheet.setAttribute('aria-label', placeholder.content.textContent.trim());
-    downloadGuide.removeAttribute('href');
     status.hidden = true;
     updateThemeControl();
     menu.ready();
     preloadOthers(ticket);
     return;
   }
-  const url = pdfUrl();
-  downloadGuide.href = url;
-  downloadGuide.download = pdfName();
+  const url = guideUrl();
   sheet.setAttribute('aria-label', `${guideNames[activeGuide]} Portland — памятка`);
   if (status.firstElementChild !== loadingContent[0]) status.replaceChildren(...loadingContent);
   status.hidden = !sheet.hidden && Boolean(sheet.childElementCount);
