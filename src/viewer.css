@@ -8,7 +8,7 @@ button, .action-button { border: 0; font: 400 14px/20px Roboto, system-ui, sans-
 button:disabled, [aria-disabled="true"] { opacity: .4; cursor: default; }
 button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offset: 2px; }
 :root {
-  --motion-easing: cubic-bezier(.32, 0, .2, 1);
+  --motion-easing: cubic-bezier(.42, 0, .32, 1);
   --motion-feedback: 160ms;
   --motion-standard: 240ms;
   --motion-navigation: 480ms;
