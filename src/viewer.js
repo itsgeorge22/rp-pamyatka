@@ -36,7 +36,10 @@ let theme = ['light', 'dark'].includes(sharedTheme) ? sharedTheme :
   (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 const toolbar = document.querySelector('.toolbar');
-installToolbarBlur(toolbar, viewer, sheet);
+if (toolbar.dataset.effect === 'progressive-blur') {
+  toolbar.querySelector('.toolbar-blur').hidden = false;
+  installToolbarBlur(toolbar, viewer, sheet);
+}
 const menu = createMenuVisibility(state => {
   if (toolbar.dataset.visibility !== state) toolbar.dataset.visibility = state;
 });
