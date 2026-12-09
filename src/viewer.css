@@ -54,15 +54,28 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 .toolbar[data-visibility="hidden"] { opacity: 0; pointer-events: none; transform: translate(-50%, 16px) scale(.94); }
 .toolbar :is(.icon-button, .menu-button) {
   text-decoration: none; color: var(--ink);
-  transition: color var(--theme-duration) ease-in-out, background-color 240ms ease, border-color var(--theme-duration) ease-in-out, transform 320ms var(--ease), opacity 240ms ease;
+  transition: color var(--theme-duration) ease-in-out, background-color 160ms ease, border-color var(--theme-duration) ease-in-out, opacity 240ms ease;
 }
 .toolbar .icon-button {
   display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; padding: 0;
   background: var(--control); border: 1px solid var(--menu-border); border-radius: 999px;
 }
-.toolbar .icon-button:hover:not(:disabled) { background: var(--hover); }
-.toolbar .menu-button:hover:not(:disabled) { background: var(--action-hover); }
-.toolbar :is(.icon-button, .menu-button):active:not(:disabled) { transform: scale(.9); }
+.toolbar :is(.menu-button, .segmented button):active:not(:disabled) {
+  background: var(--hover);
+  color: var(--ink);
+  transition-duration: 80ms;
+}
+.toolbar .icon-button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--hover) 94%, var(--ink));
+  transition-duration: 80ms;
+}
+@media (hover: hover) {
+  .toolbar .icon-button:hover:not(:active):not(:disabled) { background: var(--hover); }
+  .toolbar :is(.menu-button, .segmented button):hover:not(:active):not(:disabled) {
+    background: var(--action-hover);
+    color: var(--ink);
+  }
+}
 .icon.more { --icon: url('../assets/icons/more.svg'); }
 .icon.close { --icon: url('../assets/icons/close.svg'); }
 .icon.download { --icon: url('../assets/icons/download.svg?v=outline'); }
@@ -141,9 +154,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 #print-sheet { display: none; }
 .segmented { position: relative; display: flex; align-items: center; padding: 2px; border: 1px solid var(--menu-border); border-radius: 999px; background: var(--control); transition: background-color var(--theme-duration) ease-in-out, border-color var(--theme-duration) ease-in-out; }
 .segment-indicator { position: absolute; top: 2px; left: 0; height: calc(100% - 4px); pointer-events: none; border-radius: 999px; background: var(--selected); border: 1px solid var(--menu-border); box-shadow: 0 2px 4px rgba(0,0,0,.04); transition: transform var(--slide-duration) var(--slide-easing), width var(--slide-duration) var(--slide-easing), background-color var(--theme-duration) ease-in-out, border-color var(--theme-duration) ease-in-out; }
-.segmented button { position: relative; padding: 8px 16px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: color-mix(in srgb, var(--ink) 55%, var(--surface)); white-space: nowrap; letter-spacing: -.07px; transition: color 240ms ease, background-color 240ms ease, transform 320ms var(--ease); }
-.segmented button:hover { color: var(--ink); }
-.segmented button:active { transform: scale(.94); }
+.segmented button { position: relative; padding: 8px 16px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: color-mix(in srgb, var(--ink) 55%, var(--surface)); white-space: nowrap; letter-spacing: -.07px; transition: color 240ms ease, background-color 160ms ease; }
 .segmented button[aria-selected="true"] { color: var(--ink); }
 .segmented button:focus-visible { outline-offset: -2px; }
 #viewer { height: 100%; position: relative; overflow: auto; overscroll-behavior: contain; isolation: isolate; }
