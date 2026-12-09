@@ -51,18 +51,21 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 }
 .toolbar[data-visibility="hidden"] { opacity: 0; pointer-events: none; transform: translate(-50%, 16px) scale(.94); }
 .toolbar :is(.icon-button, .menu-button) {
-  background: var(--control); border: 1px solid var(--menu-border); border-radius: 999px; text-decoration: none; color: var(--ink);
+  text-decoration: none; color: var(--ink);
   transition: color var(--theme-duration) ease-in-out, background-color 240ms ease, border-color var(--theme-duration) ease-in-out, transform 320ms var(--ease), opacity 240ms ease;
 }
-.toolbar .icon-button { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; padding: 0; }
+.toolbar .icon-button {
+  display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; padding: 0;
+  background: var(--control); border: 1px solid var(--menu-border); border-radius: 999px;
+}
 .toolbar :is(.icon-button, .menu-button):hover:not(:disabled) { background: var(--hover); }
 .toolbar :is(.icon-button, .menu-button):active:not(:disabled) { transform: scale(.9); }
 .icon.more { --icon: url('../assets/icons/more.svg'); }
 .icon.close { --icon: url('../assets/icons/close.svg'); }
-.icon.download { --icon: url('../assets/icons/download.svg'); }
-.icon.print { --icon: url('../assets/icons/print.svg'); }
-.icon.share { --icon: url('../assets/icons/share.svg'); }
-.icon.github { --icon: url('../assets/icons/github.svg'); }
+.icon.download { --icon: url('../assets/icons/download.svg?v=outline'); }
+.icon.print { --icon: url('../assets/icons/print.svg?v=outline'); }
+.icon.share { --icon: url('../assets/icons/share.svg?v=outline'); }
+.icon.github { --icon: url('../assets/icons/github.svg?v=outline'); }
 .icon.sun { --icon: url('../assets/icons/sun.svg'); }
 .icon.moon { --icon: url('../assets/icons/moon.svg'); }
 .icon.fit-width { --icon: url('../assets/icons/fit-width.svg'); }
@@ -83,7 +86,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   max-height: calc(100dvh - 96px - env(safe-area-inset-bottom));
   overflow: auto;
   display: grid;
-  gap: 4px;
   padding: 4px;
   border: 1px solid var(--menu-border);
   border-radius: 16px;
@@ -96,7 +98,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   opacity: 0;
   transform: translateY(6px) scale(.96);
 }
-.secondary-actions, .download-formats { display: grid; gap: 4px; }
+.secondary-actions, .download-formats { display: grid; }
 .secondary-actions { transition: opacity 200ms ease; }
 .secondary-actions[inert] { opacity: .36; pointer-events: none; }
 .download-formats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -106,6 +108,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   gap: 8px;
   min-height: 40px;
   padding: 0 12px;
+  border: 0;
+  background: transparent;
   border-radius: 12px;
   font: 400 14px/20px Roboto, system-ui, sans-serif;
 }
