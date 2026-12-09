@@ -371,7 +371,7 @@ function present(content, animateFit = false) {
       content.animate([
         { transformOrigin: 'top center', transform: `scale(${previousWidth / width})` },
         { transformOrigin: 'top center', transform: 'scale(1)' },
-      ], { duration: 320, easing: getComputedStyle(sheet).getPropertyValue('--ease').trim() });
+      ], { duration: 500, easing: 'cubic-bezier(.42, 0, .32, 1)' });
     }
     return;
   }
