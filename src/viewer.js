@@ -21,7 +21,7 @@ const canvases = new Map();
 let displayedGuide;
 let displayedMode;
 
-let mode = 'height';
+let mode = viewer.dataset.fit;
 let revision = 0;
 let resizeTimer;
 const sharedState = new URLSearchParams(location.search);

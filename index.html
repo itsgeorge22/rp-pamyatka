@@ -52,14 +52,14 @@
       <button id="theme-toggle" class="icon-button" type="button" aria-label="Включить светлую тему" title="Включить светлую тему" aria-pressed="false">
         <span class="icon sun" aria-hidden="true"></span><span class="icon moon" aria-hidden="true"></span>
       </button>
-      <button id="fit-toggle" class="icon-button" type="button" disabled aria-label="Заполнить окно по ширине" title="Заполнить окно по ширине" aria-pressed="false">
+      <button id="fit-toggle" class="icon-button" type="button" disabled aria-label="Вписать памятку по высоте" title="Вписать памятку по высоте" aria-pressed="true">
         <span class="icon fit-width" aria-hidden="true"></span><span class="icon fit-height" aria-hidden="true"></span>
       </button>
       <button id="fullscreen-toggle" class="icon-button" type="button" aria-label="На весь экран" title="На весь экран" aria-pressed="false">
         <span class="icon expand" aria-hidden="true"></span><span class="icon collapse" aria-hidden="true"></span>
       </button>
     </nav>
-    <main id="viewer" role="tabpanel" data-fit="height" data-guide="procedural" aria-labelledby="tab-procedural" tabindex="0">
+    <main id="viewer" role="tabpanel" data-fit="width" data-guide="procedural" aria-labelledby="tab-procedural" tabindex="0">
       <div id="page" role="img" aria-label="Процессуальный кодекс Portland — памятка"></div>
       <div id="status" role="status" aria-live="polite">
         <span class="loading-spinner" aria-hidden="true"></span>
@@ -70,6 +70,6 @@
     <p id="action-feedback" role="status"></p>
     <img id="print-sheet" alt="">
     <noscript>Для просмотра включите JavaScript или <a href="./guides/portland/procedural-light.pdf">откройте памятку</a></noscript>
-    <script type="module" src="./src/viewer.js?v=portland-v2"></script>
+    <script type="module" src="./src/viewer.js?v=fit-width-default"></script>
   </body>
 </html>
