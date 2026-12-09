@@ -19,6 +19,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   --menu-border: color-mix(in srgb, var(--edge) 75%, var(--surface));
   --control: color-mix(in srgb, var(--ink) 3.5%, transparent);
   --hover: color-mix(in srgb, var(--ink) 12%, transparent);
+  --action-hover: color-mix(in srgb, var(--ink) 6%, transparent);
+  --action-icon: #aaa;
   --selected: color-mix(in srgb, var(--ink) 18%, transparent);
   --muted: color-mix(in srgb, var(--ink) 78%, var(--surface));
   background: var(--guide-dark-background);
@@ -58,7 +60,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; padding: 0;
   background: var(--control); border: 1px solid var(--menu-border); border-radius: 999px;
 }
-.toolbar :is(.icon-button, .menu-button):hover:not(:disabled) { background: var(--hover); }
+.toolbar .icon-button:hover:not(:disabled) { background: var(--hover); }
+.toolbar .menu-button:hover:not(:disabled) { background: var(--action-hover); }
 .toolbar :is(.icon-button, .menu-button):active:not(:disabled) { transform: scale(.9); }
 .icon.more { --icon: url('../assets/icons/more.svg'); }
 .icon.close { --icon: url('../assets/icons/close.svg'); }
@@ -106,14 +109,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 12px;
+  padding: 8px 12px;
   border: 0;
   background: transparent;
   border-radius: 12px;
   font: 400 14px/20px Roboto, system-ui, sans-serif;
 }
 .toolbar .menu-button .icon {
+  color: var(--action-icon);
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
@@ -193,6 +196,8 @@ button.primary-action:hover { background: #dce1e6; }
   --menu-border: color-mix(in srgb, var(--edge) 35%, var(--surface));
   --control: color-mix(in srgb, var(--ink) 5%, transparent);
   --hover: color-mix(in srgb, var(--ink) 9%, transparent);
+  --action-hover: color-mix(in srgb, var(--ink) 5%, transparent);
+  --action-icon: #686868;
   --selected: color-mix(in srgb, var(--surface) 90%, transparent);
 }
 .placeholder, .action-button { color: var(--muted); }
