@@ -21,7 +21,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   --hover: color-mix(in srgb, var(--ink) 12%, transparent);
   --action-hover: color-mix(in srgb, var(--ink) 6%, transparent);
   --action-icon: #aaa;
-  --selected: color-mix(in srgb, var(--ink) 18%, transparent);
   --muted: color-mix(in srgb, var(--ink) 78%, var(--surface));
   background: var(--guide-dark-background);
   color: var(--ink);
@@ -153,9 +152,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 #action-feedback:empty { opacity: 0; pointer-events: none; }
 #print-sheet { display: none; }
 .segmented { position: relative; display: flex; align-items: center; padding: 2px; border: 1px solid var(--menu-border); border-radius: 999px; background: var(--control); transition: background-color var(--theme-duration) ease-in-out, border-color var(--theme-duration) ease-in-out; }
-.segment-indicator { position: absolute; top: 2px; left: 0; height: calc(100% - 4px); pointer-events: none; border-radius: 999px; background: var(--selected); border: 1px solid var(--menu-border); box-shadow: 0 2px 4px rgba(0,0,0,.04); transition: transform var(--slide-duration) var(--slide-easing), width var(--slide-duration) var(--slide-easing), background-color var(--theme-duration) ease-in-out, border-color var(--theme-duration) ease-in-out; }
+.segment-indicator { position: absolute; top: 2px; left: 0; height: calc(100% - 4px); pointer-events: none; border-radius: 999px; background: var(--ink); border: 1px solid var(--menu-border); box-shadow: 0 2px 4px rgba(0,0,0,.04); transition: transform var(--slide-duration) var(--slide-easing), width var(--slide-duration) var(--slide-easing), background-color var(--theme-duration) ease-in-out, border-color var(--theme-duration) ease-in-out; }
 .segmented button { position: relative; padding: 8px 16px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: color-mix(in srgb, var(--ink) 55%, var(--surface)); white-space: nowrap; letter-spacing: -.07px; transition: color 240ms ease, background-color 160ms ease; }
-.segmented button[aria-selected="true"] { color: var(--ink); }
+.segmented button[aria-selected="true"] { color: var(--surface); }
 .segmented button:focus-visible { outline-offset: -2px; }
 #viewer { height: 100%; position: relative; overflow: auto; overscroll-behavior: contain; isolation: isolate; }
 #viewer::before, #viewer::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
@@ -209,7 +208,6 @@ button.primary-action:hover { background: #dce1e6; }
   --hover: color-mix(in srgb, var(--ink) 9%, transparent);
   --action-hover: color-mix(in srgb, var(--ink) 5%, transparent);
   --action-icon: #686868;
-  --selected: color-mix(in srgb, var(--surface) 90%, transparent);
 }
 .placeholder, .action-button { color: var(--muted); }
 button:focus-visible, a:focus-visible, #viewer:focus-visible { outline-color: var(--edge); }
