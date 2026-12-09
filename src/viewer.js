@@ -1,6 +1,6 @@
-import { pdfVersions } from './pdf-versions.js';
+import { pdfVersions } from './pdf-versions.js?v=portland-v2';
 import { createMenuVisibility } from './menu.js?v=actions';
-import { applyGuidePalette } from './palettes.js';
+import { applyGuidePalette } from './palettes.js?v=portland-v2';
 
 const viewer = document.querySelector('#viewer');
 const sheet = document.querySelector('#page');
@@ -274,7 +274,7 @@ function showError(error) {
   reload.addEventListener('click', () => window.location.reload());
   const download = document.createElement('a');
   download.className = 'action-button';
-  download.href = guideUrl();
+  download.href = versionedPdfUrl(guideUrl());
   download.download = guideFilename();
   download.textContent = 'Скачать памятку';
   actions.append(reload, download);
@@ -310,6 +310,11 @@ function guideFilename(format = 'pdf') {
   return `${guideNames[activeGuide]} — ${theme === 'light' ? 'Светлая' : 'Тёмная'}.${format}`;
 }
 
+function versionedPdfUrl(url) {
+  const version = pdfVersions[url.split('/').pop()];
+  return version ? `${url}?v=${version}` : url;
+}
+
 async function readPdf(url) {
   const name = url.split('/').pop();
   const version = pdfVersions[name];
@@ -321,7 +326,7 @@ async function readPdf(url) {
       if (saved?.headers.get('X-Guide-Version') === version) return await saved.arrayBuffer();
     } catch { /* Storage can be disabled or full. */ }
   }
-  const response = await fetch(version ? `${url}?v=${version}` : url);
+  const response = await fetch(versionedPdfUrl(url));
   if (!response.ok) throw new Error(`PDF download failed: ${response.status}`);
   const data = await response.arrayBuffer();
   if (new TextDecoder().decode(data.slice(0, 5)) !== '%PDF-') throw new Error('Invalid PDF');
@@ -453,7 +458,8 @@ async function loadTheme() {
   printGuide.disabled = !available || printing;
   for (const link of formatLinks) {
     if (available) {
-      link.href = guideUrl(activeGuide, theme, link.dataset.format);
+      const url = guideUrl(activeGuide, theme, link.dataset.format);
+      link.href = link.dataset.format === 'pdf' ? versionedPdfUrl(url) : url;
       link.download = guideFilename(link.dataset.format);
     } else {
       link.removeAttribute('href');

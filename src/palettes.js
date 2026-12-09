@@ -1,12 +1,12 @@
 // Solid background, body text and border colors from the original guide artwork.
 export const guidePalettes = {
   criminal: {
-    dark: { background: '#1b1818', text: '#f5f4f4', border: '#483d3d' },
-    light: { background: '#f5f4f4', text: '#1b1818', border: '#8e7b7b' },
+    dark: { background: '#1b1818', text: '#f4f1f1', border: '#483d3d' },
+    light: { background: '#f4f1f1', text: '#1b1818', border: '#8e7b7b' },
   },
   procedural: {
-    dark: { background: '#141515', text: '#f4f4f6', border: '#3d4448' },
-    light: { background: '#f4f4f6', text: '#141515', border: '#7b888e' },
+    dark: { background: '#181a1b', text: '#f1f3f4', border: '#3d4448' },
+    light: { background: '#f1f3f4', text: '#181a1b', border: '#7b888e' },
   },
 };
 
