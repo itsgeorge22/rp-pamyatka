@@ -19,6 +19,7 @@ const guideNames = Object.fromEntries(tabs
 const documents = new Map();
 const canvases = new Map();
 let displayedGuide;
+let displayedMode;
 
 let mode = 'height';
 let revision = 0;
@@ -338,9 +339,10 @@ async function openPage(url) {
   return pdf.getPage(1);
 }
 
-function present(content) {
+function present(content, animateFit = false) {
   const previous = sheet.lastElementChild;
   if (previous?.firstElementChild === content) return;
+  const previousWidth = animateFit ? previous?.firstElementChild?.getBoundingClientRect().width : 0;
   for (const animation of sheet.getAnimations({ subtree: true })) animation.finish();
   for (const animation of content.getAnimations()) animation.finish();
   const layer = document.createElement('div');
@@ -360,6 +362,17 @@ function present(content) {
   if (!previous) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     previous.remove();
+    return;
+  }
+  if (animateFit && previousWidth) {
+    previous.remove();
+    const width = content.getBoundingClientRect().width;
+    if (width && previousWidth !== width) {
+      content.animate([
+        { transformOrigin: 'top center', transform: `scale(${previousWidth / width})` },
+        { transformOrigin: 'top center', transform: 'scale(1)' },
+      ], { duration: 320, easing: getComputedStyle(sheet).getPropertyValue('--ease').trim() });
+    }
     return;
   }
   if (displayedGuide !== activeGuide) {
@@ -470,8 +483,11 @@ async function loadTheme() {
     if (displayedGuide !== activeGuide) viewer.scrollTo(0, 0);
     canvas.style.width = `${Math.floor(viewport.width)}px`;
     canvas.style.height = `${Math.floor(viewport.height)}px`;
-    present(canvas);
+    const animateFit = displayedGuide === activeGuide && displayedMode !== mode &&
+      document.documentElement.dataset.theme === theme;
+    present(canvas, animateFit);
     displayedGuide = activeGuide;
+    displayedMode = mode;
     sheet.hidden = false;
     updateThemeControl();
     status.hidden = true;
