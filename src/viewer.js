@@ -364,6 +364,12 @@ function present(content, animateFit = false) {
     previous.remove();
     return;
   }
+  const style = getComputedStyle(sheet);
+  const easing = style.getPropertyValue('--motion-easing').trim();
+  const navigationTiming = {
+    duration: parseFloat(style.getPropertyValue('--motion-navigation')),
+    easing,
+  };
   if (animateFit && previousWidth) {
     previous.remove();
     const width = content.getBoundingClientRect().width;
@@ -371,23 +377,21 @@ function present(content, animateFit = false) {
       content.animate([
         { transformOrigin: 'top center', transform: `scale(${previousWidth / width})` },
         { transformOrigin: 'top center', transform: 'scale(1)' },
-      ], { duration: 500, easing: 'cubic-bezier(.42, 0, .32, 1)' });
+      ], navigationTiming);
     }
     return;
   }
   if (displayedGuide !== activeGuide) {
     const direction = Math.sign(guideOrder.indexOf(activeGuide) - guideOrder.indexOf(displayedGuide));
     const offset = -direction * 100;
-    const style = getComputedStyle(sheet);
-    const options = {
-      duration: parseFloat(style.getPropertyValue('--slide-duration')),
-      easing: style.getPropertyValue('--slide-easing').trim(),
-    };
-    previous.animate([{ transform: 'none' }, { transform: `translateX(${offset}%)` }], options);
-    layer.animate([{ transform: `translateX(${-offset}%)` }, { transform: 'none' }], options)
+    previous.animate([{ transform: 'none' }, { transform: `translateX(${offset}%)` }], navigationTiming);
+    layer.animate([{ transform: `translateX(${-offset}%)` }, { transform: 'none' }], navigationTiming)
       .finished.then(() => previous.remove());
   } else {
-    layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-in-out' })
+    layer.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: parseFloat(style.getPropertyValue('--motion-theme')),
+      easing,
+    })
       .finished.then(() => previous.remove());
   }
 }
