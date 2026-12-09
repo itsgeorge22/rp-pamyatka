@@ -38,7 +38,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   background: var(--glass);
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
-  box-shadow: 0 8px 24px rgba(0,0,0,.14);
 }
 .toolbar::before {
   content: "";
@@ -46,6 +45,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   inset: 0;
   z-index: -1;
   border-radius: inherit;
+  box-shadow: 0 8px 24px rgba(0,0,0,.14);
   pointer-events: none;
   transition: background-color var(--theme-duration) ease-in-out;
 }
@@ -79,14 +79,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   position: absolute;
   bottom: calc(100% + 12px);
   left: -5px;
-  width: 208px;
+  width: 148px;
   max-height: calc(100dvh - 92px - env(safe-area-inset-bottom));
   overflow: auto;
   display: grid;
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--menu-border);
-  border-radius: 24px;
+  border-radius: 16px;
   transform-origin: bottom left;
   transition: opacity 200ms ease, transform 320ms var(--ease), visibility 200ms,
     background-color var(--theme-duration) ease-in-out, border-color var(--theme-duration) ease-in-out;
@@ -100,13 +100,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 .secondary-actions { transition: opacity 200ms ease; }
 .secondary-actions[inert] { opacity: .36; pointer-events: none; }
 .download-formats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.menu-button {
+.toolbar .menu-button {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 0 12px;
-  font: 400 14px/20px Roboto, system-ui, sans-serif;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font: 400 12px/16px Roboto, system-ui, sans-serif;
+}
+.toolbar .menu-button .icon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
 }
 .menu-button:focus-visible { outline-offset: -2px; }
 .download-formats .menu-button { justify-content: center; }

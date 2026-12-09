@@ -7,7 +7,7 @@
     <meta name="theme-color">
     <title>RP Памятка</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="./src/viewer.css?v=actions">
+    <link rel="stylesheet" href="./src/viewer.css?v=compact-actions">
   </head>
   <body>
     <nav class="toolbar" aria-label="Управление памяткой" data-visibility="hidden">
@@ -16,23 +16,23 @@
           <span class="icon more" aria-hidden="true"></span><span class="icon close" aria-hidden="true"></span>
         </button>
         <div id="actions-panel" class="actions-panel" aria-label="Действия с памяткой" role="group" inert>
+          <div class="secondary-actions">
+            <a id="github-link" class="menu-button" href="https://github.com/itsgeorge22/rp-pamyatka" target="_blank" rel="noopener noreferrer">
+              <span class="icon github" aria-hidden="true"></span>GitHub
+            </a>
+            <button id="share-guide" class="menu-button" type="button">
+              <span class="icon share" aria-hidden="true"></span>Поделиться
+            </button>
+            <button id="print-guide" class="menu-button" type="button" disabled>
+              <span class="icon print" aria-hidden="true"></span>Распечатать
+            </button>
+          </div>
           <button id="download-options" class="menu-button" type="button" disabled>
             <span class="icon download" aria-hidden="true"></span>Скачать
           </button>
           <div class="download-formats" hidden>
             <a class="menu-button" data-format="pdf" download aria-label="Скачать PDF">PDF</a>
             <a class="menu-button" data-format="png" download aria-label="Скачать PNG">PNG</a>
-          </div>
-          <div class="secondary-actions">
-            <button id="print-guide" class="menu-button" type="button" disabled>
-              <span class="icon print" aria-hidden="true"></span>Распечатать
-            </button>
-            <button id="share-guide" class="menu-button" type="button">
-              <span class="icon share" aria-hidden="true"></span>Поделиться
-            </button>
-            <a id="github-link" class="menu-button" href="https://github.com/itsgeorge22/rp-pamyatka" target="_blank" rel="noopener noreferrer">
-              <span class="icon github" aria-hidden="true"></span>GitHub
-            </a>
           </div>
         </div>
       </div>
