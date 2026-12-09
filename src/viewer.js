@@ -1,4 +1,5 @@
 import { pdfVersions } from './pdf-versions.js?v=portland-v2';
+import { installToolbarBlur } from './toolbar-blur.js';
 import { createMenuVisibility } from './menu.js?v=actions';
 import { applyGuidePalette } from './palettes.js?v=portland-v2';
 
@@ -35,7 +36,10 @@ let theme = ['light', 'dark'].includes(sharedTheme) ? sharedTheme :
   (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 const toolbar = document.querySelector('.toolbar');
-const menu = createMenuVisibility(state => { toolbar.dataset.visibility = state; });
+installToolbarBlur(toolbar, viewer, sheet);
+const menu = createMenuVisibility(state => {
+  if (toolbar.dataset.visibility !== state) toolbar.dataset.visibility = state;
+});
 const actions = document.querySelector('.guide-actions');
 const actionsToggle = document.querySelector('#actions-toggle');
 const actionsPanel = document.querySelector('#actions-panel');
