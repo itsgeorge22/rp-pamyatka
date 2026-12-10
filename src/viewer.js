@@ -32,6 +32,7 @@ let displayedMode;
 let mode = viewer.dataset.fit;
 let revision = 0;
 let resizeTimer;
+let loadingStartedAt;
 const sharedState = new URLSearchParams(location.search);
 const defaultTab = tabs.find(tab => tab.dataset.guide === sharedState.get('guide')) ||
   tabs.find(tab => tab.dataset.guide === tab.parentElement.dataset.defaultGuide) || tabs[0];
@@ -307,6 +308,7 @@ function showError(error) {
   menu.ready();
   rememberReadingPosition();
   sheet.hidden = true;
+  loadingStartedAt = undefined;
   for (const animation of status.getAnimations()) animation.cancel();
   console.error('Guide viewer:', error);
   status.replaceChildren(document.createTextNode('Не удалось открыть памятку'));
@@ -471,8 +473,7 @@ function present(content, animateScale = false) {
   };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!status.hidden && !status.getAnimations().length) {
-    loadingIndicator.style.animationPlayState = 'paused';
-    if (reduceMotion || getComputedStyle(loadingIndicator).opacity === '0') {
+    if (reduceMotion || loadingStartedAt === undefined) {
       status.hidden = true;
     } else {
       const fade = status.animate([{ opacity: 1 }, { opacity: 0 }], { ...pageTiming, fill: 'forwards' });
@@ -653,7 +654,7 @@ async function loadTheme() {
   if (status.firstElementChild !== loadingContent[0]) status.replaceChildren(...loadingContent);
   if (sheet.hidden || !sheet.childElementCount) {
     status.hidden = false;
-    loadingIndicator.style.animationPlayState = 'running';
+    loadingStartedAt ??= performance.now();
     if (loadingIndicator.dataset.url !== url || !documents.has(url)) {
       loadingIndicator.dataset.url = url;
       updateLoading(url);
@@ -662,11 +663,10 @@ async function loadTheme() {
   try {
     const prepared = await preparePage(url);
     if (!prepared || ticket !== revision) return;
-    const reveal = loadingIndicator.getAnimations()[0];
-    if (!status.hidden && typeof reveal?.currentTime === 'number') {
-      const visibleFor = reveal.currentTime - reveal.effect.getTiming().delay;
-      if (visibleFor > 0 && visibleFor < 250) {
-        await new Promise(resolve => setTimeout(resolve, 250 - visibleFor));
+    if (!status.hidden && loadingStartedAt !== undefined) {
+      const remaining = 500 - (performance.now() - loadingStartedAt);
+      if (remaining > 0) {
+        await new Promise(resolve => setTimeout(resolve, remaining));
         if (ticket !== revision) return;
       }
     }

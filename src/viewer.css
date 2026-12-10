@@ -439,9 +439,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   font-size: 14px;
   line-height: 20px;
   text-align: left;
-  animation: reveal-loading var(--motion-feedback) ease-out 700ms both;
 }
-@keyframes reveal-loading { from { opacity: 0; } to { opacity: 1; } }
 .loading-value { font-variant-numeric: tabular-nums; opacity: .7; }
 .loading-progress {
   visibility: hidden;
@@ -460,7 +458,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   transform: scaleX(var(--progress, 0));
 }
 @media (prefers-reduced-motion: reduce) {
-  .loading-indicator { animation-duration: 0s; }
   .toast-progress { display: none; }
 }
 [hidden] { display: none !important; }
