@@ -8,8 +8,6 @@ const sheet = document.querySelector('#page');
 const toggle = document.querySelector('#fit-toggle');
 const status = document.querySelector('#status');
 const loadingContent = [...status.children];
-const loadingIndicator = status.querySelector('.loading-indicator');
-const loadingValue = loadingIndicator.querySelector('.loading-value');
 const placeholderTemplate = document.querySelector('#guide-placeholder');
 const placeholderDescriptions = {
   general: 'На одном листе соберём самые частые и нужные в игре статьи из УК, ПК, АК, ДК и других законов Portland.',
@@ -32,7 +30,6 @@ let displayedMode;
 let mode = viewer.dataset.fit;
 let revision = 0;
 let resizeTimer;
-let loadingStartedAt;
 const sharedState = new URLSearchParams(location.search);
 const defaultTab = tabs.find(tab => tab.dataset.guide === sharedState.get('guide')) ||
   tabs.find(tab => tab.dataset.guide === tab.parentElement.dataset.defaultGuide) || tabs[0];
@@ -308,7 +305,6 @@ function showError(error) {
   menu.ready();
   rememberReadingPosition();
   sheet.hidden = true;
-  loadingStartedAt = undefined;
   for (const animation of status.getAnimations()) animation.cancel();
   console.error('Guide viewer:', error);
   status.replaceChildren(document.createTextNode('Не удалось открыть памятку'));
@@ -363,31 +359,6 @@ function versionedPdfUrl(url) {
   return version ? `${url}?v=${version}` : url;
 }
 
-function updateLoading(url, value = '', progress) {
-  if (status.hidden || url !== guideUrl() || !loadingIndicator.isConnected) return;
-  if (loadingValue.textContent !== value) loadingValue.textContent = value;
-  loadingIndicator.toggleAttribute('data-determinate', progress !== undefined);
-  loadingIndicator.style.setProperty('--progress', progress ?? 0);
-}
-
-async function downloadPdf(response, url) {
-  if (!response.body || status.hidden || url !== guideUrl()) return response.arrayBuffer();
-  const total = response.headers.get('Content-Encoding') ? 0 : Number(response.headers.get('Content-Length'));
-  const reader = response.body.getReader();
-  const chunks = [];
-  let received = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.byteLength;
-    const percent = total > 0 ? Math.min(100, Math.floor(received / total * 100)) : 0;
-    const amount = total > 0 ? `${percent}%` : `${(received / 1e6).toFixed(1).replace('.', ',')} МБ`;
-    updateLoading(url, amount, total > 0 ? percent / 100 : undefined);
-  }
-  return new Blob(chunks).arrayBuffer();
-}
-
 async function readPdf(url) {
   const name = url.split('/').pop();
   const version = pdfVersions[name];
@@ -401,7 +372,7 @@ async function readPdf(url) {
   }
   const response = await fetch(versionedPdfUrl(url));
   if (!response.ok) throw new Error(`PDF download failed: ${response.status}`);
-  const data = await downloadPdf(response, url);
+  const data = await response.arrayBuffer();
   if (new TextDecoder().decode(data.slice(0, 5)) !== '%PDF-') throw new Error('Invalid PDF');
   if (cache) {
     const saved = new Response(data, { headers: { 'X-Guide-Version': version } });
@@ -412,7 +383,6 @@ async function readPdf(url) {
 
 async function openPage(url) {
   const [pdfjs, data] = await Promise.all([import('../vendor/pdfjs/pdf.js'), readPdf(url)]);
-  updateLoading(url, '100%', 1);
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.js', import.meta.url).href;
   const pdf = await pdfjs.getDocument({ data, isEvalSupported: false }).promise;
   return pdf.getPage(1);
@@ -473,7 +443,7 @@ function present(content, animateScale = false) {
   };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!status.hidden && !status.getAnimations().length) {
-    if (reduceMotion || loadingStartedAt === undefined) {
+    if (reduceMotion) {
       status.hidden = true;
     } else {
       const fade = status.animate([{ opacity: 1 }, { opacity: 0 }], { ...pageTiming, fill: 'forwards' });
@@ -652,24 +622,10 @@ async function loadTheme() {
   }
   const url = guideUrl();
   if (status.firstElementChild !== loadingContent[0]) status.replaceChildren(...loadingContent);
-  if (sheet.hidden || !sheet.childElementCount) {
-    status.hidden = false;
-    loadingStartedAt ??= performance.now();
-    if (loadingIndicator.dataset.url !== url || !documents.has(url)) {
-      loadingIndicator.dataset.url = url;
-      updateLoading(url);
-    }
-  }
+  if (sheet.hidden || !sheet.childElementCount) status.hidden = false;
   try {
     const prepared = await preparePage(url);
     if (!prepared || ticket !== revision) return;
-    if (!status.hidden && loadingStartedAt !== undefined) {
-      const remaining = 500 - (performance.now() - loadingStartedAt);
-      if (remaining > 0) {
-        await new Promise(resolve => setTimeout(resolve, remaining));
-        if (ticket !== revision) return;
-      }
-    }
     const { content, viewport } = prepared;
     const canvas = content.firstElementChild;
     canvas.setAttribute('aria-label', `${guideNames[activeGuide]} Portland — памятка`);
