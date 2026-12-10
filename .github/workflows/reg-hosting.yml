@@ -1,0 +1,49 @@
+name: Deploy site to REG.RU
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reg-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/*.mjs
+      - name: Prepare public files
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          git archive HEAD assets guides src vendor favicon.ico favicon.svg site.webmanifest | tar -x -C "$RUNNER_TEMP/site"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+      - name: Upload with explicit TLS
+        env:
+          LFTP_PASSWORD: ${{ secrets.REG_FTP_PASSWORD }}
+        run: |
+          lftp --env-password -u u3762727 ftp://server76.hosting.reg.ru <<END
+          set cmd:fail-exit yes
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set ssl:verify-certificate yes
+          set net:max-retries 2
+          set net:timeout 20
+          cd /www/rp-pamyatka.ru
+          mirror --reverse --parallel=3 --ignore-time --ignore-size "$RUNNER_TEMP/site" .
+          put index.html -o index.html.next
+          mv index.html.next index.html
+          bye
+          END
+      - name: Verify published files on the origin
+        run: |
+          for file in index.html src/viewer.js guides/portland/*; do
+            curl --fail --silent --show-error --retry 2 --resolve rp-pamyatka.ru:80:31.31.196.170 "http://rp-pamyatka.ru/$file?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/origin-file"
+            cmp "$file" "$RUNNER_TEMP/origin-file"
+          done
