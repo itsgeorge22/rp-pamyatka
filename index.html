@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color">
-    <title>RP Памятка</title>
-    <link id="favicon-fallback" rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
-    <link id="favicon" rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any">
-    <link rel="apple-touch-icon" href="./assets/favicons/apple-touch-icon-120.png" sizes="120x120">
-    <link rel="apple-touch-icon" href="./assets/favicons/apple-touch-icon-152.png" sizes="152x152">
-    <link rel="apple-touch-icon" href="./assets/favicons/apple-touch-icon-167.png" sizes="167x167">
-    <link rel="apple-touch-icon" href="./assets/favicons/apple-touch-icon.png" sizes="180x180">
-    <link rel="mask-icon" href="./assets/favicons/safari-pinned-tab.svg" color="#757575">
-    <link rel="manifest" href="./site.webmanifest">
-    <script defer src="./src/favicon.js"></script>
-    <link rel="stylesheet" href="./src/viewer.css?v=page-motion">
+    <title>РП Памятка</title>
+    <link rel="icon" href="./favicon.ico?v=blue" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="./assets/favicons/icon-64.png?v=blue" type="image/png" sizes="64x64">
+    <link rel="icon" href="./favicon.svg?v=rp-name" type="image/svg+xml" sizes="any">
+    <link rel="apple-touch-icon" href="./assets/favicons/apple-touch-icon-120.png?v=blue" sizes="120x120">
+    <link rel="apple-touch-icon" href="./assets/favicons/apple-touch-icon-152.png?v=blue" sizes="152x152">
+    <link rel="apple-touch-icon" href="./assets/favicons/apple-touch-icon-167.png?v=blue" sizes="167x167">
+    <link rel="apple-touch-icon" href="./assets/favicons/apple-touch-icon.png?v=blue" sizes="180x180">
+    <link rel="mask-icon" href="./assets/favicons/safari-pinned-tab.svg" color="#52A6F8">
+    <link rel="manifest" href="./site.webmanifest?v=rp-name">
+    <link rel="stylesheet" href="./src/viewer.css?v=pdf-links">
   </head>
   <body>
     <nav class="toolbar" aria-label="Управление памяткой" data-visibility="hidden">
@@ -35,19 +35,39 @@
               <span class="icon print" aria-hidden="true"></span>Распечатать
             </button>
           </div>
-          <button id="download-options" class="menu-button" type="button" disabled>
-            <span class="icon download" aria-hidden="true"></span>Скачать
-          </button>
-          <div class="download-formats" hidden>
-            <a class="menu-button" data-format="pdf" download aria-label="Скачать PDF">PDF</a>
-            <a class="menu-button" data-format="png" download aria-label="Скачать PNG">PNG</a>
+          <div id="download-formats" class="download-formats" role="group" aria-label="Формат файла" inert>
+            <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+              <symbol id="file-card" viewBox="0 0 52 68">
+                <path class="file-paper" d="M9 1h22c2 0 3 .5 4.5 2L49 16.5c1.5 1.5 2 2.5 2 4.5v38a8 8 0 0 1-8 8H9a8 8 0 0 1-8-8V9a8 8 0 0 1 8-8Z"/>
+                <path class="file-fold" d="M33 1.5V13a6 6 0 0 0 6 6h11.5"/>
+              </symbol>
+            </svg>
+            <a class="format-card" data-format="pdf" download aria-label="Скачать PDF">
+              <svg viewBox="0 0 52 68" aria-hidden="true"><use href="#file-card"/></svg>
+              <span class="format-label">PDF</span>
+            </a>
+            <a class="format-card" data-format="png" download aria-label="Скачать PNG">
+              <svg viewBox="0 0 52 68" aria-hidden="true"><use href="#file-card"/></svg>
+              <span class="format-label">PNG</span>
+            </a>
           </div>
+          <button id="download-options" class="menu-button" type="button" aria-label="Скачать" aria-controls="download-formats" aria-expanded="false" disabled>
+            <span class="download-caption" aria-hidden="true"><span class="icon download"></span>Скачать</span>
+            <span class="download-caption back-caption" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m10 5-7 7 7 7M3 12h17"/></svg>Назад
+            </span>
+          </button>
         </div>
       </div>
-      <div class="segmented" data-default-guide="procedural" role="tablist" aria-label="Памятки">
-        <button id="tab-general" type="button" role="tab" aria-selected="false" aria-controls="viewer" tabindex="-1" data-guide="general" aria-label="Общая памятка" title="Общая памятка">Общая</button>
-        <button id="tab-criminal" type="button" role="tab" aria-selected="false" aria-controls="viewer" tabindex="-1" data-guide="criminal" aria-label="Уголовный кодекс" title="Уголовный кодекс">УК</button>
-        <button id="tab-procedural" type="button" role="tab" aria-selected="true" aria-controls="viewer" data-guide="procedural" aria-label="Процессуальный кодекс" title="Процессуальный кодекс">ПК</button>
+      <div class="segmented" data-default-guide="criminal" role="tablist" aria-label="Памятки">
+        <button id="tab-criminal" type="button" role="tab" aria-selected="true" aria-controls="viewer" data-guide="criminal" aria-label="Уголовный кодекс" title="Уголовный кодекс">УК</button>
+        <button id="tab-procedural" type="button" role="tab" aria-selected="false" aria-controls="viewer" tabindex="-1" data-guide="procedural" aria-label="Процессуальный кодекс" title="Процессуальный кодекс">ПК</button>
+        <button id="tab-general" type="button" role="tab" aria-selected="false" aria-controls="viewer" tabindex="-1" data-guide="general" aria-label="Общая памятка" aria-description="В работе" title="Общая памятка (в работе)">
+          Общая <span class="icon clock" aria-hidden="true"></span>
+        </button>
+        <button id="tab-admin-traffic" type="button" role="tab" aria-selected="false" aria-controls="viewer" tabindex="-1" data-guide="admin-traffic" aria-label="Административный и дорожный кодексы" aria-description="В работе" title="Административный и дорожный кодексы (в работе)">
+          АК+ДК <span class="icon clock" aria-hidden="true"></span>
+        </button>
       </div>
       <button id="theme-toggle" class="icon-button" type="button" aria-label="Включить светлую тему" title="Включить светлую тему" aria-pressed="false">
         <span class="icon sun" aria-hidden="true"></span><span class="icon moon" aria-hidden="true"></span>
@@ -59,17 +79,39 @@
         <span class="icon expand" aria-hidden="true"></span><span class="icon collapse" aria-hidden="true"></span>
       </button>
     </nav>
-    <main id="viewer" role="tabpanel" data-fit="width" data-guide="procedural" aria-labelledby="tab-procedural" tabindex="0">
-      <div id="page" role="img" aria-label="Процессуальный кодекс Portland — памятка"></div>
+    <main id="viewer" role="tabpanel" data-fit="width" data-guide="criminal" aria-labelledby="tab-criminal" tabindex="0">
+      <div id="page"></div>
       <div id="status" role="status" aria-live="polite">
         <span class="loading-spinner" aria-hidden="true"></span>
         <span>Загрузка памятки</span>
       </div>
-      <template id="placeholder"><div class="placeholder">Памятка в процессе написания</div></template>
+      <template id="guide-placeholder">
+        <div class="guide-overview">
+          <div class="overview-inner">
+            <div class="overview-brand"><span class="overview-brand-icon" aria-hidden="true"></span>РП Памятка</div>
+            <h1>Готовим памятку</h1>
+            <p class="overview-description"></p>
+          </div>
+        </div>
+      </template>
     </main>
-    <p id="action-feedback" role="status"></p>
+    <div class="toast-region">
+      <template>
+        <div class="toast-slot">
+          <div class="toast">
+            <span class="toast-icon" aria-hidden="true"></span>
+            <span class="toast-message"></span>
+            <button class="toast-close" type="button" aria-label="Закрыть уведомление">
+              <span class="icon close" aria-hidden="true"></span>
+            </button>
+            <span class="toast-progress" aria-hidden="true"></span>
+          </div>
+        </div>
+      </template>
+      <p class="toast-announcement" role="status"></p>
+    </div>
     <img id="print-sheet" alt="">
-    <noscript>Для просмотра включите JavaScript или <a href="./guides/portland/procedural-light.pdf">откройте памятку</a></noscript>
-    <script type="module" src="./src/viewer.js?v=page-motion"></script>
+    <noscript>Для просмотра включите JavaScript или <a href="./guides/portland/criminal-light.pdf">откройте памятку</a></noscript>
+    <script type="module" src="./src/viewer.js?v=pdf-links-2"></script>
   </body>
 </html>

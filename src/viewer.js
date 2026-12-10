@@ -1,13 +1,18 @@
-import { pdfVersions } from './pdf-versions.js?v=portland-v2';
+import { pdfVersions } from './pdf-versions.js?v=portland-linked';
+import { createToast } from './toast.js?v=stack';
 import { createMenuVisibility } from './menu.js?v=actions';
-import { applyGuidePalette } from './palettes.js?v=portland-v2';
+import { applyGuidePalette } from './palettes.js?v=heading-colors';
 
 const viewer = document.querySelector('#viewer');
 const sheet = document.querySelector('#page');
 const toggle = document.querySelector('#fit-toggle');
 const status = document.querySelector('#status');
 const loadingContent = [...status.children];
-const placeholder = document.querySelector('#placeholder');
+const placeholderTemplate = document.querySelector('#guide-placeholder');
+const placeholderDescriptions = {
+  general: 'На одном листе соберём самые частые и нужные в игре статьи из УК, ПК, АК, ДК и других законов Portland.',
+  'admin-traffic': 'На одном листе соберём самые частые и нужные в игре статьи из административного и дорожного кодексов Portland.',
+};
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 const themeToggle = document.querySelector('#theme-toggle');
 const fullscreenToggle = document.querySelector('#fullscreen-toggle');
@@ -18,6 +23,7 @@ const guideNames = Object.fromEntries(tabs
   .map(tab => [tab.dataset.guide, tab.getAttribute('aria-label')]));
 const documents = new Map();
 const canvases = new Map();
+const readingPositions = new Map();
 let displayedGuide;
 let displayedMode;
 
@@ -45,14 +51,18 @@ const secondaryActions = document.querySelector('.secondary-actions');
 const formatLinks = [...downloadFormats.querySelectorAll('a')];
 const printGuide = document.querySelector('#print-guide');
 const printSheet = document.querySelector('#print-sheet');
-const feedback = document.querySelector('#action-feedback');
+const showToast = createToast(document.querySelector('.toast-region'), actionsToggle);
 let printing = false;
-let feedbackTimer;
 let keyboardInput = false;
+let downloadFeedbackTimer;
 
 function showFormats(visible, moveFocus = false) {
-  downloadOptions.hidden = visible;
-  downloadFormats.hidden = !visible;
+  clearTimeout(downloadFeedbackTimer);
+  downloadFeedbackTimer = undefined;
+  for (const link of formatLinks) link.removeAttribute('data-started');
+  downloadOptions.setAttribute('aria-expanded', String(visible));
+  downloadOptions.setAttribute('aria-label', visible ? 'Назад' : 'Скачать');
+  downloadFormats.inert = !visible;
   secondaryActions.inert = visible;
   if (moveFocus) (visible ? formatLinks[0] : downloadOptions).focus();
 }
@@ -72,17 +82,22 @@ function closeActions() {
   return true;
 }
 
-function notifyAction(message) {
-  clearTimeout(feedbackTimer);
-  feedback.textContent = message;
-  feedbackTimer = setTimeout(() => { feedback.textContent = ''; }, 2500);
-}
-
 actionsToggle.addEventListener('click', () => {
   if (!closeActions()) setActionsOpen(true);
 });
-downloadOptions.addEventListener('click', () => showFormats(true, true));
-formatLinks.forEach(link => link.addEventListener('click', closeActions));
+downloadOptions.addEventListener('click', () => showFormats(downloadFormats.inert, true));
+for (const link of formatLinks) {
+  link.addEventListener('click', event => {
+    if (downloadFeedbackTimer !== undefined) {
+      event.preventDefault();
+      return;
+    }
+    link.setAttribute('data-started', '');
+    downloadFeedbackTimer = setTimeout(() => {
+      showFormats(false, downloadFormats.contains(document.activeElement));
+    }, 640);
+  });
+}
 document.querySelector('#github-link').addEventListener('click', closeActions);
 document.addEventListener('focusin', event => {
   if (keyboardInput && !actions.contains(event.target) && !actionsPanel.inert) setActionsOpen(false);
@@ -102,38 +117,47 @@ printGuide.addEventListener('click', async () => {
     window.print();
   } catch {
     printSheet.removeAttribute('src');
-    notifyAction('Не удалось подготовить памятку к печати');
+    showToast('Не удалось подготовить памятку к печати', 'error');
   } finally {
     printing = false;
     printGuide.disabled = !guideNames[activeGuide];
   }
 });
 
-document.querySelector('#share-guide').addEventListener('click', async () => {
-  const url = new URL(location.href);
-  url.searchParams.set('guide', activeGuide);
-  url.searchParams.set('theme', theme);
-  closeActions();
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: document.title, url: url.href });
-      return;
-    } catch (error) {
-      if (error.name === 'AbortError') return;
-    }
-  }
+function copyWithSelection(text) {
+  const focused = document.activeElement;
+  const input = document.createElement('textarea');
+  input.className = 'clipboard-input';
+  input.readOnly = true;
+  input.value = text;
+  document.body.append(input);
   try {
-    await navigator.clipboard.writeText(url.href);
-    notifyAction('Ссылка скопирована');
+    input.select();
+    return document.execCommand('copy');
+  } finally {
+    input.remove();
+    focused?.focus();
+  }
+}
+
+document.querySelector('#share-guide').addEventListener('click', async () => {
+  const preview = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+  const url = new URL(preview ? 'http://rp-pamyatka.ru/' : location.pathname, location.origin);
+  if (guideNames[activeGuide]) url.searchParams.set('guide', activeGuide);
+  closeActions();
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url.href);
+    else if (!copyWithSelection(url.href)) throw new Error('Clipboard unavailable');
+    showToast('Ссылка скопирована', 'success');
   } catch {
-    window.prompt('Скопируйте ссылку', url.href);
+    showToast('Не удалось скопировать ссылку', 'error');
   }
 });
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !actionsPanel.inert) {
     event.preventDefault();
-    if (!downloadFormats.hidden) showFormats(false, true);
+    if (!downloadFormats.inert) showFormats(false, true);
     else setActionsOpen(false, true);
   }
   if (event.key === 'Tab' || event.key.startsWith('Arrow')) {
@@ -221,15 +245,29 @@ const segmented = document.querySelector('.segmented');
 const indicator = document.createElement('span');
 indicator.className = 'segment-indicator';
 indicator.setAttribute('aria-hidden', 'true');
-segmented.prepend(indicator);
-function positionIndicator() {
-  const selected = tabs.find(tab => tab.getAttribute('aria-selected') === 'true');
-  indicator.style.width = `${selected.offsetWidth}px`;
-  indicator.style.transform = `translateX(${selected.offsetLeft}px)`;
+const indicatorLabels = document.createElement('span');
+indicatorLabels.className = 'segment-labels';
+for (const tab of tabs) {
+  const label = document.createElement('span');
+  label.className = 'segment-label';
+  label.append(...tab.cloneNode(true).childNodes);
+  indicatorLabels.append(label);
 }
-new ResizeObserver(positionIndicator).observe(segmented);
-document.fonts.ready.then(positionIndicator);
-positionIndicator();
+indicator.append(indicatorLabels);
+positionIndicator(defaultTab);
+segmented.prepend(indicator);
+function positionIndicator(tab) {
+  const width = tab.offsetWidth;
+  const center = tab.offsetLeft + width / 2;
+  indicator.style.setProperty('--segment-width', `${width}px`);
+  indicator.style.setProperty('--segment-center', `${center}px`);
+}
+function syncIndicator() {
+  positionIndicator(tabs.find(tab => tab.getAttribute('aria-selected') === 'true'));
+}
+const tabResizeObserver = new ResizeObserver(syncIndicator);
+for (const tab of tabs) tabResizeObserver.observe(tab);
+document.fonts.ready.then(syncIndicator);
 
 function selectGuide(tab) {
   activeGuide = tab.dataset.guide;
@@ -238,10 +276,9 @@ function selectGuide(tab) {
     item.setAttribute('aria-selected', String(selected));
     item.tabIndex = selected ? 0 : -1;
   }
-  positionIndicator();
-  viewer.dataset.guide = activeGuide;
+  positionIndicator(tab);
   viewer.setAttribute('aria-labelledby', tab.id);
-  document.title = `${tab.getAttribute('aria-label')} · RP Памятка`;
+  document.title = `${tab.getAttribute('aria-label')} · РП Памятка`;
   loadTheme();
 }
 
@@ -262,6 +299,7 @@ tabs.forEach((tab, index) => {
 
 function showError(error) {
   menu.ready();
+  rememberReadingPosition();
   sheet.hidden = true;
   console.error('Guide viewer:', error);
   status.replaceChildren(document.createTextNode('Не удалось открыть памятку'));
@@ -301,11 +339,14 @@ window.addEventListener('resize', () => {
 });
 
 function guideUrl(guide = activeGuide, value = theme, format = 'pdf') {
-  return `./guides/portland/${guide}-${value}.${format}`;
+  const filename = `${guide}-${value}`;
+  const url = `./guides/portland/${filename}.${format}`;
+  const version = pdfVersions[`${filename}.png`];
+  return format === 'png' && version ? `${url}?v=${version}` : url;
 }
 
 function guideFilename(format = 'pdf') {
-  return `${guideNames[activeGuide]} — ${theme === 'light' ? 'Светлая' : 'Тёмная'}.${format}`;
+  return `${guideNames[activeGuide]} — РП Памятка (${theme === 'light' ? 'Светлая' : 'Темная'}).${format}`;
 }
 
 function versionedPdfUrl(url) {
@@ -342,16 +383,24 @@ async function openPage(url) {
   return pdf.getPage(1);
 }
 
+function rememberReadingPosition() {
+  const page = sheet.lastElementChild?.querySelector('.pdf-sheet');
+  if (sheet.hidden || displayedMode !== 'width' || !page) return;
+  const height = page.offsetHeight;
+  const maxScroll = height - viewer.clientHeight;
+  if (maxScroll > 0) {
+    // Store the sheet coordinate at the top of the window, independent of render size.
+    const top = Math.max(0, Math.min(viewer.scrollTop, maxScroll));
+    readingPositions.set(displayedGuide, top / height);
+  }
+}
+
 function present(content, animateFit = false) {
   const previous = sheet.lastElementChild;
-  const fitChanged = viewer.dataset.fit !== mode;
-  // Measure the visible page before changing overflow or resetting its scroll position.
+  if (!sheet.hidden && previous?.firstElementChild === content) return;
+  const previousTop = viewer.scrollTop;
   const previousRect = animateFit ? previous?.firstElementChild?.getBoundingClientRect() : null;
-  if (fitChanged) {
-    viewer.dataset.fit = mode;
-    viewer.scrollTo(0, 0);
-  }
-  if (previous?.firstElementChild === content) return;
+  rememberReadingPosition();
   for (const animation of sheet.getAnimations({ subtree: true })) animation.finish();
   for (const animation of content.getAnimations()) animation.finish();
   const layer = document.createElement('div');
@@ -360,15 +409,30 @@ function present(content, animateFit = false) {
   layer.append(content);
   if (previous) {
     // Freeze the outgoing palette before committing the new one.
-    previous.style.backgroundColor = getComputedStyle(previous).backgroundColor;
+    const previousStyle = getComputedStyle(previous);
+    for (const token of ['--surface', '--ink', '--edge']) {
+      previous.style.setProperty(token, previousStyle.getPropertyValue(token));
+    }
+    previous.inert = true;
     previous.classList.add('outgoing');
     for (const older of [...sheet.children]) if (older !== previous) older.remove();
   }
   sheet.append(layer);
   sheet.hidden = false;
+  viewer.dataset.guide = activeGuide;
+  viewer.dataset.fit = mode;
   applyGuidePalette(activeGuide);
   document.documentElement.dataset.theme = theme;
+  if (content.classList.contains('pdf-sheet')) {
+    const height = content.offsetHeight;
+    const top = (readingPositions.get(activeGuide) ?? 0) * height;
+    viewer.scrollTop = mode === 'width' ? Math.min(top, Math.max(0, height - viewer.clientHeight)) : 0;
+  } else {
+    viewer.scrollTop = displayedGuide === activeGuide ? previousTop : 0;
+  }
   if (!previous) return;
+  // Keep the departing layer at its own reading position during the horizontal slide.
+  previous.style.top = `${viewer.scrollTop - previousTop}px`;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     previous.remove();
     return;
@@ -408,6 +472,26 @@ function present(content, animateFit = false) {
   }
 }
 
+function addPdfLinks(container, annotations, viewport) {
+  for (const { subtype, url, rect } of annotations) {
+    if (subtype !== 'Link' || !url || !rect) continue;
+    if (!url.startsWith('https://docossum.com/')) continue;
+    const [x1, y1] = viewport.convertToViewportPoint(rect[0], rect[1]);
+    const [x2, y2] = viewport.convertToViewportPoint(rect[2], rect[3]);
+    const link = document.createElement('a');
+    link.className = 'pdf-sheet-link';
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', 'Открыть статью в Docossum');
+    link.style.left = `${100 * Math.min(x1, x2) / viewport.width}%`;
+    link.style.top = `${100 * Math.min(y1, y2) / viewport.height}%`;
+    link.style.width = `${100 * Math.abs(x2 - x1) / viewport.width}%`;
+    link.style.height = `${100 * Math.abs(y2 - y1) / viewport.height}%`;
+    container.append(link);
+  }
+}
+
 async function preparePage(url) {
   if (!documents.has(url)) documents.set(url, openPage(url).catch(error => {
     documents.delete(url);
@@ -425,7 +509,7 @@ async function preparePage(url) {
   const cacheKey = `${url}:${mode}`;
   const previous = canvases.get(cacheKey);
   if (previous?.width === width && previous.height === height) {
-    return { canvas: await previous.ready, viewport };
+    return { content: await previous.ready, viewport };
   }
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -436,11 +520,22 @@ async function preparePage(url) {
     viewport,
     transform: [width / viewport.width, 0, 0, height / viewport.height, 0, 0],
   });
-  const ready = task.promise.then(() => canvas);
+  const annotations = page.getAnnotations({ intent: 'display' }).catch(error => {
+    console.warn('Guide links:', error);
+    return [];
+  });
+  const ready = Promise.all([task.promise, annotations]).then(([, links]) => {
+    const content = document.createElement('div');
+    content.className = 'pdf-sheet';
+    canvas.setAttribute('role', 'img');
+    content.append(canvas);
+    addPdfLinks(content, links, viewport);
+    return content;
+  });
   const entry = { width, height, task, ready };
   canvases.set(cacheKey, entry);
   try {
-    return { canvas: await ready, viewport };
+    return { content: await ready, viewport };
   } catch (error) {
     if (canvases.get(cacheKey) === entry) canvases.delete(cacheKey);
     throw error;
@@ -478,32 +573,32 @@ async function loadTheme() {
   }
   toggle.disabled = !available;
   if (!available) {
-    if (displayedGuide !== activeGuide) viewer.scrollTo(0, 0);
     if (displayedGuide !== activeGuide || document.documentElement.dataset.theme !== theme) {
-      present(placeholder.content.firstElementChild.cloneNode(true));
+      const overview = placeholderTemplate.content.firstElementChild.cloneNode(true);
+      overview.querySelector('.overview-description').textContent = placeholderDescriptions[activeGuide];
+      present(overview);
     }
     displayedGuide = activeGuide;
-    sheet.setAttribute('aria-label', placeholder.content.textContent.trim());
+    sheet.hidden = false;
     status.hidden = true;
     updateThemeControl();
     menu.ready();
-    preloadOthers(ticket);
     return;
   }
   const url = guideUrl();
-  sheet.setAttribute('aria-label', `${guideNames[activeGuide]} Portland — памятка`);
   if (status.firstElementChild !== loadingContent[0]) status.replaceChildren(...loadingContent);
   status.hidden = !sheet.hidden && Boolean(sheet.childElementCount);
   try {
     const prepared = await preparePage(url);
     if (!prepared || ticket !== revision) return;
-    const { canvas, viewport } = prepared;
-    if (displayedGuide !== activeGuide) viewer.scrollTo(0, 0);
-    canvas.style.width = `${Math.floor(viewport.width)}px`;
-    canvas.style.height = `${Math.floor(viewport.height)}px`;
+    const { content, viewport } = prepared;
+    const canvas = content.firstElementChild;
+    canvas.setAttribute('aria-label', `${guideNames[activeGuide]} Portland — памятка`);
+    content.style.width = `${Math.floor(viewport.width)}px`;
+    content.style.height = `${Math.floor(viewport.height)}px`;
     const animateFit = displayedGuide === activeGuide && displayedMode !== mode &&
       document.documentElement.dataset.theme === theme;
-    present(canvas, animateFit);
+    present(content, animateFit);
     displayedGuide = activeGuide;
     displayedMode = mode;
     sheet.hidden = false;
