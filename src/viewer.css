@@ -46,13 +46,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   transition: none;
 }
 .toolbar {
+  --dropdown-button-gap: 12px;
   position: fixed; z-index: 10; bottom: var(--overlay-inset); left: 50%;
   transform: translate(-50%, 0) scale(1); transform-origin: center bottom;
   display: flex; align-items: center; gap: 4px; padding: 4px;
   border: 1px solid transparent; border-radius: 999px;
   transition: transform var(--motion-element) var(--motion-easing);
 }
-.toolbar::before, .actions-panel {
+.toolbar::before, .actions-panel, .hint-card {
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--toolbar-shadow-color) var(--toolbar-shadow-near), transparent),
+    0 8px 20px -4px color-mix(in srgb, var(--toolbar-shadow-color) var(--toolbar-shadow-far), transparent);
   background: var(--glass);
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
@@ -64,9 +68,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   z-index: -1;
   border: 1px solid var(--menu-border);
   border-radius: inherit;
-  box-shadow:
-    0 2px 6px color-mix(in srgb, var(--toolbar-shadow-color) var(--toolbar-shadow-near), transparent),
-    0 8px 20px -4px color-mix(in srgb, var(--toolbar-shadow-color) var(--toolbar-shadow-far), transparent);
   pointer-events: none;
   opacity: var(--toolbar-opacity);
   transition: opacity var(--motion-element) var(--motion-easing), background-color var(--motion-page) var(--motion-easing),
@@ -125,7 +126,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 .guide-actions { position: relative; }
 .actions-panel {
   position: absolute;
-  bottom: calc(100% + 12px);
+  bottom: calc(100% + var(--dropdown-button-gap));
   left: -5px;
   width: 160px;
   max-height: calc(100dvh - 96px - env(safe-area-inset-bottom));
@@ -142,6 +143,86 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   visibility: hidden;
   opacity: 0;
   transform: translateY(6px) scale(.96);
+}
+.fit-control { position: relative; }
+.fit-control[aria-modal] { z-index: 4; }
+.hint-backdrop { position: absolute; inset: -150vmax; touch-action: none; }
+.hint-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 150vmax;
+  border-radius: 50%;
+  box-shadow: 0 0 0 200vmax rgb(0 0 0 / 56%);
+}
+.hint-backdrop::before, .hint-card {
+  opacity: 0;
+  transition: opacity var(--motion-element) var(--motion-easing);
+}
+.fit-control[data-hint-visible] .hint-card, .fit-control[data-hint-visible] .hint-backdrop::before { opacity: 1; }
+.fit-control[aria-modal] #fit-toggle {
+  position: relative;
+  z-index: 1;
+}
+.fit-control[aria-modal] #fit-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  border: 1px solid #fff;
+  border-radius: inherit;
+  transition: border-color var(--motion-element) var(--motion-easing);
+  animation: hint-ripple 1600ms ease-out infinite;
+}
+.fit-control[aria-modal]:not([data-hint-visible]) #fit-toggle::after { border-color: transparent; }
+@keyframes hint-ripple {
+  from { transform: scale(1); opacity: 0; }
+  25% { opacity: .8; }
+  to { transform: scale(1.55); opacity: 0; }
+}
+.hint-card {
+  position: absolute;
+  z-index: 2;
+  --hint-surface: color-mix(in srgb, var(--surface) 92%, transparent);
+  --pointer-x: calc(50% - var(--hint-shift, 0px));
+  bottom: calc(100% + 12px + 6px);
+  left: 50%;
+  transform: translateX(calc(-50% + var(--hint-shift, 0px)));
+  width: min(296px, calc(100vw - 32px));
+  padding: 14px 16px 6px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  color: var(--ink);
+  background-color: var(--hint-surface);
+  font: 400 14px/20px Roboto, system-ui, sans-serif;
+}
+.hint-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--menu-border);
+  border-radius: inherit;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 1px) no-repeat,
+    linear-gradient(to right, #000 calc(var(--pointer-x) - 6px), transparent 0 calc(var(--pointer-x) + 6px), #000 0);
+  pointer-events: none;
+}
+.hint-pointer {
+  position: absolute;
+  top: 100%; left: var(--pointer-x);
+  transform: translateX(-50%);
+  fill: var(--hint-surface); stroke: var(--menu-border);
+  pointer-events: none;
+}
+.hint-card strong { display: block; padding-right: 22px; font-weight: 500; }
+.hint-card p { margin: 6px 0 8px; color: var(--muted); }
+.toolbar .hint-card .hint-close { position: absolute; top: 5px; right: 5px; padding: 8px; }
+.toolbar .hint-card .hint-close .icon { width: 16px; height: 16px; flex-basis: 16px; }
+.toolbar .hint-footer .hint-next { padding-block: 6px; font-size: 12px; }
+.hint-footer { display: flex; justify-content: space-between; align-items: center; margin-right: -8px; }
+.hint-footer > span { color: var(--muted); font-size: 12px; }
+#show-hints svg { color: var(--action-icon); }
+@media (prefers-reduced-motion: reduce) {
+  .fit-control[aria-modal] #fit-toggle::after { animation: none; }
+  .hint-backdrop::before { transition: none; }
 }
 .secondary-actions, .download-formats {
   display: grid;
@@ -542,7 +623,7 @@ button.primary-action:hover { background: #dce1e6; }
 .action-button { color: var(--muted); }
 button:focus-visible, a:focus-visible, #viewer:focus-visible { outline-color: var(--edge); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .toolbar::before, .actions-panel { background: var(--surface); }
+  .toolbar::before, .actions-panel, .hint-card { background: var(--surface); }
 }
 @media (prefers-reduced-motion: reduce) {
   :root, .toolbar, .toolbar::before, .toolbar *, .toast-close, #viewer::after, #page::after, #page.ready, #page canvas { transition: none !important; }

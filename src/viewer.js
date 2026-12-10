@@ -1,3 +1,4 @@
+import { createFitHint } from './hints.js?v=hint-pointer';
 import { pdfVersions } from './pdf-versions.js?v=portland-linked';
 import { createToast } from './toast.js?v=stack';
 import { createMenuVisibility } from './menu.js?v=actions';
@@ -53,6 +54,11 @@ const showToast = createToast(document.querySelector('.toast-region'), actionsTo
 let printing = false;
 let keyboardInput = false;
 let downloadFeedbackTimer;
+
+const showFirstHint = createFitHint({
+  toolbar, viewer, target: toggle, menu, closeActions,
+  openGuide: () => selectGuide(tabs.find(tab => tab.dataset.guide === 'criminal')),
+});
 
 function showFormats(visible, moveFocus = false) {
   clearTimeout(downloadFeedbackTimer);
@@ -639,6 +645,7 @@ async function loadTheme() {
     sheet.hidden = false;
     updateThemeControl();
     menu.ready();
+    showFirstHint(sheet.lastElementChild);
     preloadOthers(ticket);
   } catch (error) {
     if (ticket === revision) showError(error);
