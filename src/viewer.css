@@ -174,7 +174,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 #page { position: relative; }
 .guide-layer { position: relative; min-height: 100dvh; }
 .guide-layer.outgoing { position: absolute; inset: 0; pointer-events: none; }
-.guide-layer canvas { display: block; margin-inline: auto; }
+.pdf-sheet { position: relative; margin-inline: auto; }
+.pdf-sheet canvas { display: block; width: 100%; height: 100%; }
+.pdf-sheet-link { position: absolute; }
+.pdf-sheet-link:focus-visible { outline-offset: 0; }
 #viewer::after { opacity: 0; transition: opacity var(--motion-page) var(--motion-easing); }
 :root[data-theme="light"] #viewer::after { opacity: 1; }
 #status, .placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; font-size: 1rem; }

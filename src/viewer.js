@@ -1,4 +1,4 @@
-import { pdfVersions } from './pdf-versions.js?v=portland-v2';
+import { pdfVersions } from './pdf-versions.js?v=portland-linked';
 import { createMenuVisibility } from './menu.js?v=actions';
 import { applyGuidePalette } from './palettes.js?v=portland-v2';
 
@@ -301,11 +301,14 @@ window.addEventListener('resize', () => {
 });
 
 function guideUrl(guide = activeGuide, value = theme, format = 'pdf') {
-  return `./guides/portland/${guide}-${value}.${format}`;
+  const filename = `${guide}-${value}`;
+  const url = `./guides/portland/${filename}.${format}`;
+  const version = pdfVersions[`${filename}.png`];
+  return format === 'png' && version ? `${url}?v=${version}` : url;
 }
 
 function guideFilename(format = 'pdf') {
-  return `${guideNames[activeGuide]} — ${theme === 'light' ? 'Светлая' : 'Тёмная'}.${format}`;
+  return `${guideNames[activeGuide]} — РП Памятка (${theme === 'light' ? 'Светлая' : 'Темная'}).${format}`;
 }
 
 function versionedPdfUrl(url) {
@@ -361,6 +364,7 @@ function present(content, animateFit = false) {
   if (previous) {
     // Freeze the outgoing palette before committing the new one.
     previous.style.backgroundColor = getComputedStyle(previous).backgroundColor;
+    previous.inert = true;
     previous.classList.add('outgoing');
     for (const older of [...sheet.children]) if (older !== previous) older.remove();
   }
@@ -408,6 +412,26 @@ function present(content, animateFit = false) {
   }
 }
 
+function addPdfLinks(container, annotations, viewport) {
+  for (const { subtype, url, rect } of annotations) {
+    if (subtype !== 'Link' || !url || !rect) continue;
+    if (!url.startsWith('https://docossum.com/')) continue;
+    const [x1, y1] = viewport.convertToViewportPoint(rect[0], rect[1]);
+    const [x2, y2] = viewport.convertToViewportPoint(rect[2], rect[3]);
+    const link = document.createElement('a');
+    link.className = 'pdf-sheet-link';
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', 'Открыть статью в Docossum');
+    link.style.left = `${100 * Math.min(x1, x2) / viewport.width}%`;
+    link.style.top = `${100 * Math.min(y1, y2) / viewport.height}%`;
+    link.style.width = `${100 * Math.abs(x2 - x1) / viewport.width}%`;
+    link.style.height = `${100 * Math.abs(y2 - y1) / viewport.height}%`;
+    container.append(link);
+  }
+}
+
 async function preparePage(url) {
   if (!documents.has(url)) documents.set(url, openPage(url).catch(error => {
     documents.delete(url);
@@ -425,7 +449,7 @@ async function preparePage(url) {
   const cacheKey = `${url}:${mode}`;
   const previous = canvases.get(cacheKey);
   if (previous?.width === width && previous.height === height) {
-    return { canvas: await previous.ready, viewport };
+    return { content: await previous.ready, viewport };
   }
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -436,11 +460,22 @@ async function preparePage(url) {
     viewport,
     transform: [width / viewport.width, 0, 0, height / viewport.height, 0, 0],
   });
-  const ready = task.promise.then(() => canvas);
+  const annotations = page.getAnnotations({ intent: 'display' }).catch(error => {
+    console.warn('Guide links:', error);
+    return [];
+  });
+  const ready = Promise.all([task.promise, annotations]).then(([, links]) => {
+    const content = document.createElement('div');
+    content.className = 'pdf-sheet';
+    canvas.setAttribute('role', 'img');
+    content.append(canvas);
+    addPdfLinks(content, links, viewport);
+    return content;
+  });
   const entry = { width, height, task, ready };
   canvases.set(cacheKey, entry);
   try {
-    return { canvas: await ready, viewport };
+    return { content: await ready, viewport };
   } catch (error) {
     if (canvases.get(cacheKey) === entry) canvases.delete(cacheKey);
     throw error;
@@ -483,7 +518,6 @@ async function loadTheme() {
       present(placeholder.content.firstElementChild.cloneNode(true));
     }
     displayedGuide = activeGuide;
-    sheet.setAttribute('aria-label', placeholder.content.textContent.trim());
     status.hidden = true;
     updateThemeControl();
     menu.ready();
@@ -491,19 +525,19 @@ async function loadTheme() {
     return;
   }
   const url = guideUrl();
-  sheet.setAttribute('aria-label', `${guideNames[activeGuide]} Portland — памятка`);
   if (status.firstElementChild !== loadingContent[0]) status.replaceChildren(...loadingContent);
   status.hidden = !sheet.hidden && Boolean(sheet.childElementCount);
   try {
     const prepared = await preparePage(url);
     if (!prepared || ticket !== revision) return;
-    const { canvas, viewport } = prepared;
+    const { content, viewport } = prepared;
+    content.firstElementChild.setAttribute('aria-label', `${guideNames[activeGuide]} Portland — памятка`);
     if (displayedGuide !== activeGuide) viewer.scrollTo(0, 0);
-    canvas.style.width = `${Math.floor(viewport.width)}px`;
-    canvas.style.height = `${Math.floor(viewport.height)}px`;
+    content.style.width = `${Math.floor(viewport.width)}px`;
+    content.style.height = `${Math.floor(viewport.height)}px`;
     const animateFit = displayedGuide === activeGuide && displayedMode !== mode &&
       document.documentElement.dataset.theme === theme;
-    present(canvas, animateFit);
+    present(content, animateFit);
     displayedGuide = activeGuide;
     displayedMode = mode;
     sheet.hidden = false;
