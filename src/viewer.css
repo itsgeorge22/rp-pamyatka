@@ -16,7 +16,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   --motion-feedback: 160ms;
   --motion-element: 240ms;
   --motion-page: 480ms;
-  --motion-spinner: 850ms;
   --overlay-edge-space: 24px;
   --overlay-inset: max(var(--overlay-edge-space), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
   --toolbar-opacity: 1;
@@ -430,15 +429,36 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 :root[data-page-ready] #viewer::after { transition: opacity var(--motion-page) var(--motion-easing); }
 :root[data-theme="light"] #viewer::after { opacity: 1; }
 #status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; font-size: 1rem; }
-#status:has(.loading-spinner) { pointer-events: none; }
-.loading-spinner {
-  width: 24px; height: 24px; border-radius: 50%;
-  border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
-  border-top-color: currentColor; animation: loading-spin var(--motion-spinner) linear infinite;
+#status:has(.loading-progress) { pointer-events: none; }
+.loading-indicator {
+  display: grid;
+  width: min(200px, 100%);
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  animation: reveal-loading var(--motion-feedback) ease-out 350ms both;
 }
-@keyframes loading-spin { to { transform: rotate(1turn); } }
+@keyframes reveal-loading { from { opacity: 0; } to { opacity: 1; } }
+.loading-value { font-variant-numeric: tabular-nums; opacity: .7; }
+.loading-progress {
+  grid-column: 1 / -1;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.loading-progress-fill {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transform-origin: left center;
+  transform: scaleX(var(--progress, 0));
+}
 @media (prefers-reduced-motion: reduce) {
-  .loading-spinner { animation: none; }
+  .loading-indicator { animation-duration: 0s; }
   .toast-progress { display: none; }
 }
 [hidden] { display: none !important; }
