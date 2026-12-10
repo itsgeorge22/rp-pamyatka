@@ -364,6 +364,7 @@ function versionedPdfUrl(url) {
 function updateLoading(url, value = '', progress = 0) {
   if (status.hidden || url !== guideUrl() || !loadingIndicator.isConnected) return;
   if (loadingValue.textContent !== value) loadingValue.textContent = value;
+  loadingIndicator.toggleAttribute('data-determinate', progress > 0 && value !== '');
   loadingIndicator.style.setProperty('--progress', progress);
 }
 
@@ -661,6 +662,14 @@ async function loadTheme() {
   try {
     const prepared = await preparePage(url);
     if (!prepared || ticket !== revision) return;
+    const reveal = loadingIndicator.getAnimations()[0];
+    if (!status.hidden && typeof reveal?.currentTime === 'number') {
+      const visibleFor = reveal.currentTime - reveal.effect.getTiming().delay;
+      if (visibleFor > 0 && visibleFor < 250) {
+        await new Promise(resolve => setTimeout(resolve, 250 - visibleFor));
+        if (ticket !== revision) return;
+      }
+    }
     const { content, viewport } = prepared;
     const canvas = content.firstElementChild;
     canvas.setAttribute('aria-label', `${guideNames[activeGuide]} Portland — памятка`);
