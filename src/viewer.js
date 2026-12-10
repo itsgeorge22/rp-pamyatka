@@ -1,5 +1,5 @@
 import { createGuideHints } from './hints.js?v=hint-initial-focus';
-import { pdfVersions } from './pdf-versions.js?v=portland-linked';
+import { pdfVersions } from './pdf-versions.js?v=portland-exports';
 import { createToast } from './toast.js?v=stack';
 import { createMenuVisibility } from './menu.js?v=actions';
 import { applyGuidePalette } from './palettes.js?v=heading-colors';

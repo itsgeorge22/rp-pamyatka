@@ -1,10 +1,10 @@
 export const pdfVersions = {
-    "criminal-dark.pdf": "88423410ff79d4d2bba9ea86076b1c21fcbfd28dc87ee2fdd5c860237e5e4a53",
-    "criminal-dark.png": "7cb1c0433688ebe2090d0a91ac549d8cfface0f5609b8e53b7d5bbf9c67fee94",
-    "criminal-light.pdf": "6b7217bbae7dcb921621e7033f2fedb289b58ab1d276316345abe016b3050077",
-    "criminal-light.png": "3b873a82465005317405944ac4c3d37cdf176412f89bcdc033542d2f9c66f289",
-    "procedural-dark.pdf": "46a4bb085cbe92658ee10efc6314f18db436dd8bcfa98eedc04a58a9f054dbca",
-    "procedural-dark.png": "7d1d921dd6ac3375d2fe809f4e65f8fd991e8d1308c0ab92a00f44d846de74b1",
-    "procedural-light.pdf": "69b070e90fe308eb5109a91f68f4d0d10694682288fb5a7691a9fa171f242d4d",
-    "procedural-light.png": "834a4cc953c93e349e64a603346c6ae5a04afd07a7c749bebf7ac9e891ddb73d"
+    "criminal-dark.pdf": "75698ad491e7be190d83e758adbd9164fe9e4645fbeb1311ee9be8df71d3db71",
+    "criminal-dark.png": "5a25301564822818cf37cf3a960957cb6fa943a877456f80df0c152af38cfac2",
+    "criminal-light.pdf": "c36d3ccda733d50c1e62e212040aab64ca595ac8da633f0f3701e6b74486f85c",
+    "criminal-light.png": "024a1aade34c2f99e6e7c37599fb79a0b4bc711628217fec1a30344ae0a69490",
+    "procedural-dark.pdf": "779291bb8ebb507e4d0ee1b8610cc1630be8fbe41f4cb5ee9cd66a7c0c6e2ded",
+    "procedural-dark.png": "0749664e1dae7eab2f6fd41d9504f35c8fa8fc955a614d9bb738e7f822682b73",
+    "procedural-light.pdf": "8b1db8afa8205f0946a5c4f14643da685efd29ae09db411a7875acf47da11d1a",
+    "procedural-light.png": "812968ba5a62ab7933d932e7b7d991c44ed56e2af333e694f39a5097894c0768"
 };
