@@ -1,4 +1,4 @@
-import { createFitHint } from './hints.js?v=hint-pointer';
+import { createGuideHints } from './hints.js?v=article-hint-layout';
 import { pdfVersions } from './pdf-versions.js?v=portland-linked';
 import { createToast } from './toast.js?v=stack';
 import { createMenuVisibility } from './menu.js?v=actions';
@@ -55,7 +55,7 @@ let printing = false;
 let keyboardInput = false;
 let downloadFeedbackTimer;
 
-const showFirstHint = createFitHint({
+const showGuideHints = createGuideHints({
   toolbar, viewer, target: toggle, menu, closeActions,
   openGuide: () => selectGuide(tabs.find(tab => tab.dataset.guide === 'criminal')),
 });
@@ -645,7 +645,7 @@ async function loadTheme() {
     sheet.hidden = false;
     updateThemeControl();
     menu.ready();
-    showFirstHint(sheet.lastElementChild);
+    showGuideHints(sheet.lastElementChild);
     preloadOthers(ticket);
   } catch (error) {
     if (ticket === revision) showError(error);
