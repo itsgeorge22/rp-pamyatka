@@ -442,14 +442,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 }
 .loading-value { font-variant-numeric: tabular-nums; opacity: .7; }
 .loading-progress {
-  visibility: hidden;
   grid-column: 1 / -1;
   height: 2px;
   overflow: hidden;
   border-radius: 2px;
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
-.loading-indicator[data-determinate] .loading-progress { visibility: visible; }
 .loading-progress-fill {
   display: block;
   height: 100%;
@@ -457,7 +455,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
   transform-origin: left center;
   transform: scaleX(var(--progress, 0));
 }
+.loading-indicator:not([data-determinate]) .loading-progress-fill {
+  width: 30%;
+  animation: loading-sweep 900ms ease-in-out infinite alternate;
+}
+@keyframes loading-sweep {
+  from { transform: translateX(0); }
+  to { transform: translateX(233%); }
+}
 @media (prefers-reduced-motion: reduce) {
+  .loading-indicator:not([data-determinate]) .loading-progress-fill {
+    animation: none;
+    transform: translateX(0);
+  }
   .toast-progress { display: none; }
 }
 [hidden] { display: none !important; }

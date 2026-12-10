@@ -363,11 +363,11 @@ function versionedPdfUrl(url) {
   return version ? `${url}?v=${version}` : url;
 }
 
-function updateLoading(url, value = '', progress = 0) {
+function updateLoading(url, value = '', progress) {
   if (status.hidden || url !== guideUrl() || !loadingIndicator.isConnected) return;
   if (loadingValue.textContent !== value) loadingValue.textContent = value;
-  loadingIndicator.toggleAttribute('data-determinate', progress > 0 && value !== '');
-  loadingIndicator.style.setProperty('--progress', progress);
+  loadingIndicator.toggleAttribute('data-determinate', progress !== undefined);
+  loadingIndicator.style.setProperty('--progress', progress ?? 0);
 }
 
 async function downloadPdf(response, url) {
@@ -383,7 +383,7 @@ async function downloadPdf(response, url) {
     received += value.byteLength;
     const percent = total > 0 ? Math.min(100, Math.floor(received / total * 100)) : 0;
     const amount = total > 0 ? `${percent}%` : `${(received / 1e6).toFixed(1).replace('.', ',')} МБ`;
-    updateLoading(url, amount, percent / 100);
+    updateLoading(url, amount, total > 0 ? percent / 100 : undefined);
   }
   return new Blob(chunks).arrayBuffer();
 }
@@ -412,7 +412,7 @@ async function readPdf(url) {
 
 async function openPage(url) {
   const [pdfjs, data] = await Promise.all([import('../vendor/pdfjs/pdf.js'), readPdf(url)]);
-  updateLoading(url, '', 1);
+  updateLoading(url, '100%', 1);
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.js', import.meta.url).href;
   const pdf = await pdfjs.getDocument({ data, isEvalSupported: false }).promise;
   return pdf.getPage(1);
