@@ -21,7 +21,7 @@
     <link rel="apple-touch-icon" href="./assets/favicons/apple-touch-icon.png?v=blue" sizes="180x180">
     <link rel="mask-icon" href="./assets/favicons/safari-pinned-tab.svg" color="#52A6F8">
     <link rel="manifest" href="./site.webmanifest?v=rp-name">
-    <link rel="stylesheet" href="./src/viewer.css?v=article-hint-layout">
+    <link rel="stylesheet" href="./src/viewer.css?v=hint-initial-focus">
   </head>
   <body>
     <nav class="toolbar" aria-label="Управление памяткой" data-visibility="hidden">
@@ -81,7 +81,7 @@
       <button id="theme-toggle" class="icon-button" type="button" aria-label="Включить светлую тему" title="Включить светлую тему" aria-pressed="false">
         <span class="icon sun" aria-hidden="true"></span><span class="icon moon" aria-hidden="true"></span>
       </button>
-      <div class="fit-control">
+      <div class="fit-control" tabindex="-1">
         <button id="fit-toggle" class="icon-button" type="button" disabled aria-label="Вписать памятку по высоте" title="Вписать памятку по высоте" aria-pressed="true">
           <span class="icon fit-width" aria-hidden="true"></span><span class="icon fit-height" aria-hidden="true"></span>
         </button>
@@ -137,6 +137,6 @@
     </div>
     <img id="print-sheet" alt="">
     <noscript>Для просмотра включите JavaScript или <a href="./guides/portland/criminal-light.pdf">откройте памятку</a></noscript>
-    <script type="module" src="./src/viewer.js?v=article-hint-layout"></script>
+    <script type="module" src="./src/viewer.js?v=hint-initial-focus"></script>
   </body>
 </html>

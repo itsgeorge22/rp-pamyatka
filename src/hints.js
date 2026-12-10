@@ -71,7 +71,7 @@ export function createGuideHints({ toolbar, viewer, target, menu, closeActions, 
     layoutObserver.observe(toolbar);
     card.getBoundingClientRect(); // Apply the transparent starting state before fading in.
     group.setAttribute('data-hint-visible', '');
-    next.focus({ preventScroll: true });
+    group.focus({ preventScroll: true });
   }
 
   function showArticle(link) {
@@ -168,10 +168,11 @@ export function createGuideHints({ toolbar, viewer, target, menu, closeActions, 
       event.preventDefault();
       finish();
     } else if (event.key === 'Tab') {
-      const first = event.shiftKey ? (article ? articleButton : target) : next;
-      if (document.activeElement === first) {
+      const first = article ? articleButton : target;
+      const edge = event.shiftKey ? first : next;
+      if (document.activeElement === group || document.activeElement === edge) {
         event.preventDefault();
-        (event.shiftKey ? next : (article ? articleButton : target)).focus();
+        (event.shiftKey ? next : first).focus({ preventScroll: true });
       }
     }
   });

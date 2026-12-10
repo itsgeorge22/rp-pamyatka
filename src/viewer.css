@@ -146,6 +146,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8cc4ff; outline-offs
 }
 .fit-control { position: relative; }
 .fit-control[aria-modal] { z-index: 4; }
+.fit-control[aria-modal]:focus { outline: none; }
 .hint-backdrop { position: absolute; inset: -150vmax; touch-action: none; }
 .hint-backdrop::before {
   content: "";

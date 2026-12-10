@@ -1,4 +1,4 @@
-import { createGuideHints } from './hints.js?v=article-hint-layout';
+import { createGuideHints } from './hints.js?v=hint-initial-focus';
 import { pdfVersions } from './pdf-versions.js?v=portland-linked';
 import { createToast } from './toast.js?v=stack';
 import { createMenuVisibility } from './menu.js?v=actions';
