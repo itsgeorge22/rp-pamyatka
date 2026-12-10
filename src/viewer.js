@@ -36,9 +36,7 @@ const defaultTab = tabs.find(tab => tab.dataset.guide === sharedState.get('guide
 let activeGuide = defaultTab.dataset.guide;
 applyGuidePalette(activeGuide);
 
-const sharedTheme = sharedState.get('theme');
-let theme = ['light', 'dark'].includes(sharedTheme) ? sharedTheme :
-  (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+let theme = document.documentElement.dataset.theme;
 
 const toolbar = document.querySelector('.toolbar');
 const menu = createMenuVisibility(state => { toolbar.dataset.visibility = state; });
@@ -202,7 +200,6 @@ function updateThemeControl() {
   document.querySelector('meta[name="theme-color"]').content = document.documentElement.style.getPropertyValue(`--guide-${theme}-background`);
   themeToggle.setAttribute('aria-pressed', String(theme === 'light'));
 }
-document.documentElement.dataset.theme = theme;
 updateThemeControl();
 themeToggle.addEventListener('click', () => {
   theme = theme === 'dark' ? 'light' : 'dark';
@@ -226,8 +223,15 @@ function updateFullscreenControl() {
   fullscreenToggle.title = label;
 }
 updateFullscreenControl();
-document.addEventListener('fullscreenchange', updateFullscreenControl);
-document.addEventListener('webkitfullscreenchange', updateFullscreenControl);
+
+function handleFullscreenChange() {
+  updateFullscreenControl();
+  clearTimeout(resizeTimer);
+  loadTheme();
+}
+
+document.addEventListener('fullscreenchange', handleFullscreenChange);
+document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
 fullscreenToggle.addEventListener('click', async () => {
   try {
     if (document.fullscreenElement || document.webkitFullscreenElement) {
@@ -301,6 +305,7 @@ function showError(error) {
   menu.ready();
   rememberReadingPosition();
   sheet.hidden = true;
+  for (const animation of status.getAnimations()) animation.cancel();
   console.error('Guide viewer:', error);
   status.replaceChildren(document.createTextNode('Не удалось открыть памятку'));
   const actions = document.createElement('div');
@@ -395,11 +400,11 @@ function rememberReadingPosition() {
   }
 }
 
-function present(content, animateFit = false) {
+function present(content, animateScale = false) {
   const previous = sheet.lastElementChild;
   if (!sheet.hidden && previous?.firstElementChild === content) return;
   const previousTop = viewer.scrollTop;
-  const previousRect = animateFit ? previous?.firstElementChild?.getBoundingClientRect() : null;
+  const previousRect = animateScale ? previous?.firstElementChild?.getBoundingClientRect() : null;
   rememberReadingPosition();
   for (const animation of sheet.getAnimations({ subtree: true })) animation.finish();
   for (const animation of content.getAnimations()) animation.finish();
@@ -430,20 +435,35 @@ function present(content, animateFit = false) {
   } else {
     viewer.scrollTop = displayedGuide === activeGuide ? previousTop : 0;
   }
-  if (!previous) return;
-  // Keep the departing layer at its own reading position during the horizontal slide.
-  previous.style.top = `${viewer.scrollTop - previousTop}px`;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    previous.remove();
-    return;
-  }
   const style = getComputedStyle(sheet);
   const easing = style.getPropertyValue('--motion-easing').trim();
   const pageTiming = {
     duration: parseFloat(style.getPropertyValue('--motion-page')),
     easing,
   };
-  if (animateFit) {
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!status.hidden && !status.getAnimations().length) {
+    if (reduceMotion) {
+      status.hidden = true;
+    } else {
+      const fade = status.animate([{ opacity: 1 }, { opacity: 0 }], { ...pageTiming, fill: 'forwards' });
+      fade.onfinish = () => {
+        if (fade.playState !== 'finished') return;
+        status.hidden = true;
+        fade.cancel();
+      };
+    }
+  }
+  if (!previous) {
+    document.documentElement.dataset.pageReady = '';
+    if (!reduceMotion) layer.animate([{ opacity: 0 }, { opacity: 1 }], pageTiming);
+    return;
+  }
+  if (reduceMotion) {
+    previous.remove();
+    return;
+  }
+  if (animateScale) {
     previous.remove();
     const nextRect = content.getBoundingClientRect();
     if (previousRect?.width && nextRect.width) {
@@ -460,6 +480,8 @@ function present(content, animateFit = false) {
     }
     return;
   }
+  // Keep the departing layer at its own reading position during the transition.
+  previous.style.top = `${viewer.scrollTop - previousTop}px`;
   if (displayedGuide !== activeGuide) {
     const direction = Math.sign(guideOrder.indexOf(activeGuide) - guideOrder.indexOf(displayedGuide));
     const offset = -direction * 100;
@@ -492,12 +514,16 @@ function addPdfLinks(container, annotations, viewport) {
   }
 }
 
-async function preparePage(url) {
+function getPdfPage(url) {
   if (!documents.has(url)) documents.set(url, openPage(url).catch(error => {
     documents.delete(url);
     throw error;
   }));
-  const page = await documents.get(url);
+  return documents.get(url);
+}
+
+async function preparePage(url) {
+  const page = await getPdfPage(url);
   const original = page.getViewport({ scale: 1 });
   const widthScale = viewer.clientWidth / original.width;
   const scale = mode === 'width' ? widthScale : Math.min(widthScale, viewer.clientHeight / original.height);
@@ -544,10 +570,20 @@ async function preparePage(url) {
 
 function preloadOthers(ticket) {
   requestAnimationFrame(() => requestAnimationFrame(async () => {
-    for (const guide of guideOrder) {
+    if (ticket !== revision) return;
+    const otherTheme = theme === 'dark' ? 'light' : 'dark';
+    const otherGuides = guideOrder.filter(guide => guide !== activeGuide && guideNames[guide]);
+    const urls = [
+      guideUrl(activeGuide, otherTheme),
+      ...otherGuides.flatMap(guide => [guideUrl(guide, theme), guideUrl(guide, otherTheme)]),
+    ];
+    // Load the PDFs together, then render the active guide's other theme first.
+    const pending = urls.map(url => getPdfPage(url).then(() => url, () => null));
+    for (const request of pending) {
+      const url = await request;
       if (ticket !== revision) return;
-      if (guide === activeGuide || !guideNames[guide]) continue;
-      try { await preparePage(guideUrl(guide)); }
+      if (!url) continue;
+      try { await preparePage(url); }
       catch { /* Opening the tab retries a failed background request. */ }
     }
   }));
@@ -580,14 +616,13 @@ async function loadTheme() {
     }
     displayedGuide = activeGuide;
     sheet.hidden = false;
-    status.hidden = true;
     updateThemeControl();
     menu.ready();
     return;
   }
   const url = guideUrl();
   if (status.firstElementChild !== loadingContent[0]) status.replaceChildren(...loadingContent);
-  status.hidden = !sheet.hidden && Boolean(sheet.childElementCount);
+  if (sheet.hidden || !sheet.childElementCount) status.hidden = false;
   try {
     const prepared = await preparePage(url);
     if (!prepared || ticket !== revision) return;
@@ -596,14 +631,13 @@ async function loadTheme() {
     canvas.setAttribute('aria-label', `${guideNames[activeGuide]} Portland — памятка`);
     content.style.width = `${Math.floor(viewport.width)}px`;
     content.style.height = `${Math.floor(viewport.height)}px`;
-    const animateFit = displayedGuide === activeGuide && displayedMode !== mode &&
+    const animateScale = displayedGuide === activeGuide &&
       document.documentElement.dataset.theme === theme;
-    present(content, animateFit);
+    present(content, animateScale);
     displayedGuide = activeGuide;
     displayedMode = mode;
     sheet.hidden = false;
     updateThemeControl();
-    status.hidden = true;
     menu.ready();
     preloadOthers(ticket);
   } catch (error) {

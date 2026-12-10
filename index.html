@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color">
+    <script>
+      const requestedTheme = new URLSearchParams(location.search).get('theme');
+      document.documentElement.dataset.theme = ['light', 'dark'].includes(requestedTheme)
+        ? requestedTheme
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
     <title>РП Памятка</title>
     <link rel="icon" href="./favicon.ico?v=blue" sizes="16x16 32x32 48x48">
     <link rel="icon" href="./assets/favicons/icon-64.png?v=blue" type="image/png" sizes="64x64">
@@ -15,7 +21,7 @@
     <link rel="apple-touch-icon" href="./assets/favicons/apple-touch-icon.png?v=blue" sizes="180x180">
     <link rel="mask-icon" href="./assets/favicons/safari-pinned-tab.svg" color="#52A6F8">
     <link rel="manifest" href="./site.webmanifest?v=rp-name">
-    <link rel="stylesheet" href="./src/viewer.css?v=pdf-links">
+    <link rel="stylesheet" href="./src/viewer.css?v=loading-fade">
   </head>
   <body>
     <nav class="toolbar" aria-label="Управление памяткой" data-visibility="hidden">
@@ -112,6 +118,6 @@
     </div>
     <img id="print-sheet" alt="">
     <noscript>Для просмотра включите JavaScript или <a href="./guides/portland/criminal-light.pdf">откройте памятку</a></noscript>
-    <script type="module" src="./src/viewer.js?v=pdf-links-2"></script>
+    <script type="module" src="./src/viewer.js?v=loading-fade"></script>
   </body>
 </html>
